@@ -1,0 +1,24 @@
+# Experiment Record
+
+- Experiment ID:
+- Research question:
+- Hypothesis:
+- Task:
+- Dataset name/version:
+- Split manifest:
+- Commit hash:
+- Model / baseline:
+- Input modality and resolution:
+- Preprocessing:
+- Features:
+- Hyperparameters:
+- Random seed:
+- Hardware / runtime:
+- Metrics:
+- Results:
+- Error analysis:
+- Ablation / comparison:
+- Limitations:
+- Reproduction command:
+- Artifact locations:
+- Date / author:
