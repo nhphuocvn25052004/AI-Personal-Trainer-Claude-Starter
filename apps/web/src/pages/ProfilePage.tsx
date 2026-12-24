@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { api, unwrap, type Schemas } from '../api/client'
-import { forgetSession } from '../auth'
 import { Field } from '../components/Field'
 import { QueryView } from '../components/QueryView'
 import { errorMessage, goals } from '../messages'
@@ -52,7 +51,6 @@ function ProfileForm({ me }: { me: Schemas['Me'] }) {
   const { errors } = formState
   return (
     <form className="card" noValidate onSubmit={handleSubmit((v) => save.mutate(v))}>
-      <p className="muted">{me.email}</p>
       <Field
         label="Tên hiển thị"
         error={errors.displayName?.message}
@@ -96,38 +94,40 @@ function ProfileForm({ me }: { me: Schemas['Me'] }) {
   )
 }
 
-function DeleteAccount() {
+function DeleteAllData({ onDeleted }: { onDeleted: () => void }) {
   const queryClient = useQueryClient()
-  const [password, setPassword] = useState('')
   const remove = useMutation({
-    mutationFn: () => unwrap(api.POST('/v1/me/deletion', { body: { password } })),
-    onSuccess: () => {
-      forgetSession()
-      queryClient.clear()
+    mutationFn: () => unwrap(api.POST('/v1/me/deletion')),
+    onSuccess: async () => {
+      await queryClient.resetQueries()
+      onDeleted()
     },
   })
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    remove.mutate()
-  }
   return (
     <details className="card">
-      <summary>Xóa tài khoản</summary>
-      <form onSubmit={submit}>
+      <summary>Xóa toàn bộ dữ liệu</summary>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          event.currentTarget.reset()
+          remove.mutate()
+        }}
+      >
         <p>
-          Toàn bộ hồ sơ, lịch sử tập và kết quả phân tích sẽ bị xóa vĩnh viễn, không thể khôi phục.
+          Toàn bộ hồ sơ, giáo án, lịch sử tập và kết quả phân tích sẽ bị xóa vĩnh viễn, không thể
+          khôi phục.
         </p>
-        <Field
-          label="Nhập mật khẩu để xác nhận"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={remove.isError ? errorMessage(remove.error) : undefined}
-        />
+        <label className="checkbox">
+          <input type="checkbox" required /> Tôi hiểu và muốn xóa toàn bộ dữ liệu
+        </label>
+        {remove.isError && (
+          <p role="alert" className="notice error">
+            {errorMessage(remove.error)}
+          </p>
+        )}
+        {remove.isSuccess && <p role="status">Đã xóa toàn bộ dữ liệu.</p>}
         <button type="submit" className="danger" disabled={remove.isPending}>
-          Xóa vĩnh viễn tài khoản
+          Xóa vĩnh viễn
         </button>
       </form>
     </details>
@@ -135,11 +135,13 @@ function DeleteAccount() {
 }
 
 export function ProfilePage() {
+  // Form chỉ đọc giá trị ban đầu một lần, nên phải tạo lại sau khi xóa dữ liệu.
+  const [formKey, setFormKey] = useState(0)
   return (
     <>
       <h1>Hồ sơ</h1>
-      <QueryView query={useMe()}>{(me) => <ProfileForm me={me} />}</QueryView>
-      <DeleteAccount />
+      <QueryView query={useMe()}>{(me) => <ProfileForm key={formKey} me={me} />}</QueryView>
+      <DeleteAllData onDeleted={() => setFormKey((k) => k + 1)} />
     </>
   )
 }

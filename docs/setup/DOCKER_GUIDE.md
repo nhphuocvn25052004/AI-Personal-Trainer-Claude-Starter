@@ -10,9 +10,9 @@
 | `postgres` | (image chính thức) | `postgres:18.7-alpine3.24` | 15432 → 5432 | backend |
 
 - `migrate` chạy một lần mỗi khi `up`, áp dụng migration trong `services/api-go/db/migrations` rồi thoát; `api` chỉ khởi động khi bước này thành công.
-- Port host chỉ mở trên `127.0.0.1` và đổi được trong `.env`.
+- Port host chỉ mở trên `127.0.0.1` và đổi được trong `.env`. Ứng dụng không có đăng nhập nên không được mở port ra mạng ngoài.
 - Các service gọi nhau bằng tên: `postgres:5432`, `http://ai:8000`, `http://api:8080`. `web` không nằm cùng mạng với database và AI.
-- Nginx trong `web` chuyển `/api/*` tới Go API và bỏ tiền tố `/api`, nên trình duyệt không cần CORS. Nginx cũng giới hạn đăng nhập và đăng ký (20 lần/phút mỗi IP, cho phép dồn 20, vượt quá trả 429), chặn body trên 55 MB và đặt Content-Security-Policy. Gọi thẳng port 18080 không có giới hạn này.
+- Nginx trong `web` chuyển `/api/*` tới Go API và bỏ tiền tố `/api`, nên trình duyệt không cần CORS. Nginx cũng chặn body trên 55 MB và đặt Content-Security-Policy.
 - Dữ liệu PostgreSQL nằm trong named volume `ai-personal-trainer_postgres_data`.
 - Model weights không nằm trong image; `services/ai-python/models` được mount chỉ đọc vào `/srv/models`.
 - Ba image tự build đều chạy bằng user không phải root.

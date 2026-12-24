@@ -45,8 +45,6 @@ Quyết định:
 | go-playground/validator/v10 | 10.30.6 | runtime | Kiểm tra cấu hình và request |
 | stretchr/testify | 1.12.1 | test | Assertion |
 | getkin/kin-openapi | 0.154.0 | test | Đối chiếu response với OpenAPI |
-| golang-jwt/jwt/v5 | 5.4.0 | runtime | Access token |
-| golang.org/x/crypto | xem `go.sum` | runtime | Băm mật khẩu Argon2id |
 
 TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng trong `packages/contracts` cùng TypeScript 5.9.3 vì công cụ này chưa hỗ trợ TypeScript 6 của Web.
 
@@ -59,7 +57,7 @@ TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng 
 | @tanstack/react-query | 5.108.9 | runtime | Server state |
 | zod | 4.6.7 | runtime | Kiểm tra dữ liệu |
 | openapi-fetch | 0.17.0 | runtime | Gọi API theo type sinh từ contract |
-| zustand, react-hook-form, @hookform/resolvers | 5.1.1, 7.94.0, 7.0.26 | runtime | Trạng thái đăng nhập, form |
+| react-hook-form, @hookform/resolvers | 7.94.0, 7.0.26 | runtime | Form |
 | lucide-react | 1.96.0 | runtime | Đã cài theo yêu cầu, chưa dùng trong code |
 | vite / @vitejs/plugin-react | 8.4.5 / 6.4.0 | dev | Build |
 | typescript | 6.0.3 | dev | `typescript-eslint` 8.77 yêu cầu `<6.1.0`, nên chưa dùng 7.x |

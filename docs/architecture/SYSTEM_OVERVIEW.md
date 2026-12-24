@@ -20,7 +20,7 @@
 
 ## Ownership
 - Client: presentation, camera interaction, user consent, local state.
-- Go API: identity, access control, business workflows, persistence orchestration.
+- Go API: single local user (ADR 0003), business workflows, persistence orchestration.
 - Python AI: media processing, pose estimation, feature extraction, model inference/training.
 - PostgreSQL: structured business and experiment metadata.
 - Object storage: video and large model artifacts.

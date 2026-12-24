@@ -5,7 +5,6 @@ import { BrowserRouter } from 'react-router'
 
 import { ApiError } from './api/client'
 import { App } from './App'
-import { restoreSession } from './auth'
 import { ErrorBoundary } from './ErrorBoundary'
 import './styles.css'
 
@@ -18,8 +17,6 @@ const queryClient = new QueryClient({
     },
   },
 })
-
-void restoreSession()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

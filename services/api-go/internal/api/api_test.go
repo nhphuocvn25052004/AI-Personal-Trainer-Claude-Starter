@@ -27,13 +27,10 @@ import (
 
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/analysis"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/api"
-	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/auth"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/server"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/store"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/training"
 )
-
-const password = "a-long-password"
 
 type env struct {
 	t      *testing.T
@@ -77,7 +74,7 @@ func newEnv(t *testing.T) *env {
 	t.Cleanup(aiServer.Close)
 	q := store.New(pool)
 	routes := &api.API{
-		Auth: auth.New(pool, strings.Repeat("s", 32)), Training: training.New(pool),
+		Training: training.New(pool),
 		Analysis: analysis.New(q, aiServer.Client(), aiServer.URL), Store: q,
 	}
 	e.h = server.New(nil, routes.Register)
@@ -110,11 +107,8 @@ func migrate(t *testing.T, pool *pgxpool.Pool, direction string) {
 type obj = map[string]any
 
 // send gửi request và luôn đối chiếu response với OpenAPI.
-func (e *env) send(req *http.Request, token string, want int) (obj, *http.Response) {
+func (e *env) send(req *http.Request, want int) (obj, *http.Response) {
 	e.t.Helper()
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
 	rec := httptest.NewRecorder()
 	e.h.ServeHTTP(rec, req)
 	raw := rec.Body.Bytes()
@@ -134,7 +128,7 @@ func (e *env) send(req *http.Request, token string, want int) (obj, *http.Respon
 	return body, rec.Result()
 }
 
-func (e *env) call(method, path, token string, body any, want int) obj {
+func (e *env) call(method, path string, body any, want int) obj {
 	e.t.Helper()
 	var reader io.Reader
 	if body != nil {
@@ -142,20 +136,14 @@ func (e *env) call(method, path, token string, body any, want int) obj {
 		require.NoError(e.t, err)
 		reader = bytes.NewReader(raw)
 	}
-	res, _ := e.send(httptest.NewRequest(method, path, reader), token, want)
+	res, _ := e.send(httptest.NewRequest(method, path, reader), want)
 	return res
 }
 
 func code(body obj) string { return body["error"].(obj)["code"].(string) }
 
-func (e *env) user(email string) string {
-	e.t.Helper()
-	return e.call("POST", "/v1/auth/register", "", obj{
-		"email": email, "password": password, "display_name": "Test"}, 201)["access_token"].(string)
-}
-
-func (e *env) exerciseID(token, slug string) string {
-	return e.call("GET", "/v1/exercises/"+slug, token, nil, 200)["id"].(string)
+func (e *env) exerciseID(slug string) string {
+	return e.call("GET", "/v1/exercises/"+slug, nil, 200)["id"].(string)
 }
 
 func TestMigrationsRollBack(t *testing.T) {
@@ -165,11 +153,11 @@ func TestMigrationsRollBack(t *testing.T) {
 			"SELECT count(*) FROM pg_tables WHERE schemaname = 'public'").Scan(&n))
 		return n
 	}
-	require.Equal(t, 9, count())
+	require.Equal(t, 8, count())
 	migrate(t, e.pool, "down")
 	require.Zero(t, count())
 	migrate(t, e.pool, "up")
-	require.Equal(t, 9, count())
+	require.Equal(t, 8, count())
 }
 
 func TestRoutesMatchContract(t *testing.T) {
@@ -187,140 +175,35 @@ func TestRoutesMatchContract(t *testing.T) {
 	require.ElementsMatch(t, documented, implemented)
 }
 
-func TestProtectedRoutesRequireToken(t *testing.T) {
-	e := newEnv(t)
-	for path, item := range e.spec.Paths.Map() {
-		for method, op := range item.Operations() {
-			if op.Security == nil {
-				continue
-			}
-			path := strings.NewReplacer("{id}", "x", "{setID}", "x", "{slug}", "x").Replace(path)
-			require.Equal(t, "unauthorized", code(e.call(method, path, "", nil, 401)), path)
-		}
-	}
-}
-
-// session gọi endpoint xác thực với refresh token trong cookie và trả về cookie mới (nếu có).
-func (e *env) session(path string, body any, refresh string, want int) (obj, *http.Cookie) {
-	e.t.Helper()
-	var reader io.Reader
-	if body != nil {
-		raw, err := json.Marshal(body)
-		require.NoError(e.t, err)
-		reader = bytes.NewReader(raw)
-	}
-	req := httptest.NewRequest("POST", path, reader)
-	if refresh != "" {
-		req.AddCookie(&http.Cookie{Name: "refresh_token", Value: refresh})
-	}
-	res, raw := e.send(req, "", want)
-	require.NotContains(e.t, res, "refresh_token", "refresh token không được nằm trong body")
-	if cookies := raw.Cookies(); len(cookies) > 0 {
-		return res, cookies[0]
-	}
-	return res, nil
-}
-
-func TestAuthLifecycle(t *testing.T) {
-	e := newEnv(t)
-	reg := obj{"email": "Lan@Example.com", "password": password, "display_name": "Lan"}
-	body, first := e.session("/v1/auth/register", reg, "", 201)
-	me := e.call("GET", "/v1/me", body["access_token"].(string), nil, 200)
-	require.Equal(t, "lan@example.com", me["email"])
-	require.Equal(t, "user", me["role"])
-
-	reg["email"] = "lan@example.com"
-	require.Equal(t, "email_taken", code(e.call("POST", "/v1/auth/register", "", reg, 409)))
-
-	login := obj{"email": "LAN@example.com", "password": password}
-	_, cookie := e.session("/v1/auth/login", login, "", 200)
-	require.NotEmpty(t, cookie.Value)
-	login["password"] = "wrong-password"
-	require.Equal(t, "invalid_credentials", code(e.call("POST", "/v1/auth/login", "", login, 401)))
-	login["email"] = "nobody@example.com"
-	require.Equal(t, "invalid_credentials", code(e.call("POST", "/v1/auth/login", "", login, 401)))
-
-	// Xoay vòng; dùng lại token cũ phải làm hỏng cả token mới.
-	_, second := e.session("/v1/auth/refresh", nil, first.Value, 200)
-	require.NotEqual(t, first.Value, second.Value)
-	_, cleared := e.session("/v1/auth/refresh", nil, first.Value, 401)
-	require.Negative(t, cleared.MaxAge)
-	e.session("/v1/auth/refresh", nil, second.Value, 401)
-
-	login = obj{"email": "lan@example.com", "password": password}
-	_, third := e.session("/v1/auth/login", login, "", 200)
-	_, cleared = e.session("/v1/auth/logout", nil, third.Value, 204)
-	require.Negative(t, cleared.MaxAge)
-	e.session("/v1/auth/refresh", nil, third.Value, 401)
-
-	var stored int
-	require.NoError(t, e.pool.QueryRow(t.Context(), "SELECT count(*) FROM refresh_tokens WHERE token_hash = $1",
-		[]byte(third.Value)).Scan(&stored))
-	require.Zero(t, stored, "không được lưu token gốc")
-}
-
-func TestExpiredRefreshToken(t *testing.T) {
-	e := newEnv(t)
-	_, cookie := e.session("/v1/auth/register", obj{"email": "a@example.com", "password": password, "display_name": "A"}, "", 201)
-	_, err := e.pool.Exec(t.Context(), "UPDATE refresh_tokens SET expires_at = now() - interval '1 second'")
-	require.NoError(t, err)
-	e.session("/v1/auth/refresh", nil, cookie.Value, 401)
-}
-
-func TestRefreshCookieIsProtected(t *testing.T) {
-	e := newEnv(t)
-	_, cookie := e.session("/v1/auth/register", obj{"email": "web@example.com", "password": password, "display_name": "Web"}, "", 201)
-	require.True(t, cookie.HttpOnly)
-	require.Equal(t, http.SameSiteStrictMode, cookie.SameSite)
-	e.session("/v1/auth/refresh", nil, "", 401)
-	e.session("/v1/auth/logout", nil, "", 401)
-}
-
 func TestValidation(t *testing.T) {
 	e := newEnv(t)
-	res := e.call("POST", "/v1/auth/register", "", obj{"email": "bad", "password": "short", "display_name": ""}, 422)
+	res := e.call("PUT", "/v1/me", obj{"display_name": "", "height_cm": 10}, 422)
 	fields := res["error"].(obj)["fields"].([]any)
-	require.Len(t, fields, 3)
-	require.Equal(t, obj{"field": "email", "rule": "email"}, fields[0])
+	require.Len(t, fields, 2)
+	require.Equal(t, obj{"field": "display_name", "rule": "required"}, fields[0])
 
-	token := e.user("v@example.com")
 	req := httptest.NewRequest("PUT", "/v1/me", strings.NewReader(`{"display_name":"A","role":"admin"}`))
-	res, _ = e.send(req, token, 400)
+	res, _ = e.send(req, 400)
 	require.Equal(t, "malformed_json", code(res))
-	e.call("PUT", "/v1/me", token, obj{"display_name": "A", "height_cm": 10}, 422)
-	me := e.call("PUT", "/v1/me", token, obj{"display_name": "Bình", "height_cm": 171.5, "weight_kg": 65, "goal": "strength"}, 200)
+	me := e.call("PUT", "/v1/me", obj{"display_name": "Bình", "height_cm": 171.5, "weight_kg": 65, "goal": "strength"}, 200)
 	require.Equal(t, 171.5, me["height_cm"])
-	e.call("GET", "/v1/sessions?limit=0", token, nil, 422)
-	e.call("GET", "/v1/sessions?cursor=1%27", token, nil, 422)
-	e.call("GET", "/v1/sessions?status=x", token, nil, 422)
-	e.call("GET", "/v1/progress?tz=Mars/Base", token, nil, 422)
-	e.call("GET", "/v1/workouts/not-a-uuid", token, nil, 404)
+	e.call("GET", "/v1/sessions?limit=0", nil, 422)
+	e.call("GET", "/v1/sessions?cursor=1%27", nil, 422)
+	e.call("GET", "/v1/sessions?status=x", nil, 422)
+	e.call("GET", "/v1/progress?tz=Mars/Base", nil, 422)
+	e.call("GET", "/v1/workouts/not-a-uuid", nil, 404)
 }
 
-func TestExerciseCatalogAdminOnly(t *testing.T) {
+func TestExerciseCatalogIsReadOnly(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("admin@example.com")
-	require.Len(t, e.call("GET", "/v1/exercises", token, nil, 200)["items"], 3)
-	content := obj{"slug": "lunge", "name": "Lunge", "description": "d", "instructions": []string{"x"}, "muscle_groups": []string{"glutes"}}
-	require.Equal(t, "forbidden", code(e.call("POST", "/v1/exercises", token, content, 403)))
-
-	_, err := e.pool.Exec(t.Context(), "UPDATE users SET role = 'admin'")
-	require.NoError(t, err)
-	token = e.call("POST", "/v1/auth/login", "", obj{"email": "admin@example.com", "password": password}, 200)["access_token"].(string)
-	require.Equal(t, false, e.call("POST", "/v1/exercises", token, content, 201)["analysis_supported"])
-	require.Equal(t, "slug_taken", code(e.call("POST", "/v1/exercises", token, content, 409)))
-	content["slug"] = "Bad Slug"
-	e.call("POST", "/v1/exercises", token, content, 422)
-	delete(content, "slug")
-	content["name"] = "Lunge 2"
-	require.Equal(t, "Lunge 2", e.call("PUT", "/v1/exercises/lunge", token, content, 200)["name"])
-	e.call("PUT", "/v1/exercises/missing", token, content, 404)
+	require.Len(t, e.call("GET", "/v1/exercises", nil, 200)["items"], 3)
+	require.Equal(t, "Squat", e.call("GET", "/v1/exercises/squat", nil, 200)["name"])
+	e.call("GET", "/v1/exercises/missing", nil, 404)
 }
 
 func TestTrainingFlow(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("train@example.com")
-	squat, push := e.exerciseID(token, "squat"), e.exerciseID(token, "push-up")
+	squat, push := e.exerciseID("squat"), e.exerciseID("push-up")
 	plan := func(ids ...string) obj {
 		var list []obj
 		for _, id := range ids {
@@ -328,28 +211,28 @@ func TestTrainingFlow(t *testing.T) {
 		}
 		return obj{"name": "Chân", "exercises": list}
 	}
-	w := e.call("POST", "/v1/workouts", token, plan(squat, push), 201)
+	w := e.call("POST", "/v1/workouts", plan(squat, push), 201)
 	path := "/v1/workouts/" + w["id"].(string)
-	require.Equal(t, "unknown_exercise", code(e.call("PUT", path, token, plan(w["id"].(string)), 422)))
-	require.Len(t, e.call("GET", path, token, nil, 200)["exercises"], 2, "lỗi giữa chừng phải rollback")
-	require.Len(t, e.call("PUT", path, token, plan(push), 200)["exercises"], 1)
+	require.Equal(t, "unknown_exercise", code(e.call("PUT", path, plan(w["id"].(string)), 422)))
+	require.Len(t, e.call("GET", path, nil, 200)["exercises"], 2, "lỗi giữa chừng phải rollback")
+	require.Len(t, e.call("PUT", path, plan(push), 200)["exercises"], 1)
 
-	s := e.call("POST", "/v1/sessions", token, obj{"workout_id": w["id"]}, 201)
+	s := e.call("POST", "/v1/sessions", obj{"workout_id": w["id"]}, 201)
 	session := "/v1/sessions/" + s["id"].(string)
-	require.Equal(t, "session_in_progress", code(e.call("POST", "/v1/sessions", token, obj{}, 409)))
-	e.call("POST", session+"/sets", token, obj{"exercise_id": squat, "reps": 10, "weight_kg": 40.5}, 201)
-	s = e.call("POST", session+"/sets", token, obj{"exercise_id": squat, "reps": 8}, 201)
+	require.Equal(t, "session_in_progress", code(e.call("POST", "/v1/sessions", obj{}, 409)))
+	e.call("POST", session+"/sets", obj{"exercise_id": squat, "reps": 10, "weight_kg": 40.5}, 201)
+	s = e.call("POST", session+"/sets", obj{"exercise_id": squat, "reps": 8}, 201)
 	sets := s["sets"].([]any)
 	require.EqualValues(t, 2, sets[1].(obj)["set_number"])
-	e.call("DELETE", session+"/sets/"+sets[1].(obj)["id"].(string), token, nil, 200)
-	e.call("DELETE", session+"/sets/"+sets[1].(obj)["id"].(string), token, nil, 404)
-	require.NotNil(t, e.call("POST", session+"/end", token, obj{"status": "completed"}, 200)["ended_at"])
-	require.Equal(t, "session_ended", code(e.call("POST", session+"/sets", token, obj{"exercise_id": squat, "reps": 1}, 409)))
+	e.call("DELETE", session+"/sets/"+sets[1].(obj)["id"].(string), nil, 200)
+	e.call("DELETE", session+"/sets/"+sets[1].(obj)["id"].(string), nil, 404)
+	require.NotNil(t, e.call("POST", session+"/end", obj{"status": "completed"}, 200)["ended_at"])
+	require.Equal(t, "session_ended", code(e.call("POST", session+"/sets", obj{"exercise_id": squat, "reps": 1}, 409)))
 
-	e.call("DELETE", path, token, nil, 204)
-	require.Nil(t, e.call("GET", session, token, nil, 200)["workout_id"], "xóa giáo án vẫn giữ lịch sử")
+	e.call("DELETE", path, nil, 204)
+	require.Nil(t, e.call("GET", session, nil, 200)["workout_id"], "xóa giáo án vẫn giữ lịch sử")
 
-	weeks := e.call("GET", "/v1/progress?weeks=4&tz=Asia/Ho_Chi_Minh", token, nil, 200)["items"].([]any)
+	weeks := e.call("GET", "/v1/progress?weeks=4&tz=Asia/Ho_Chi_Minh", nil, 200)["items"].([]any)
 	require.Len(t, weeks, 4)
 	last := weeks[3].(obj)
 	require.EqualValues(t, 1, last["sessions"])
@@ -360,15 +243,14 @@ func TestTrainingFlow(t *testing.T) {
 
 func TestSessionPagination(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("page@example.com")
 	for range 5 {
-		id := e.call("POST", "/v1/sessions", token, obj{}, 201)["id"].(string)
-		e.call("POST", "/v1/sessions/"+id+"/end", token, obj{"status": "cancelled"}, 200)
+		id := e.call("POST", "/v1/sessions", obj{}, 201)["id"].(string)
+		e.call("POST", "/v1/sessions/"+id+"/end", obj{"status": "cancelled"}, 200)
 	}
 	seen := map[any]bool{}
 	path, pages := "/v1/sessions?limit=2", 0
 	for {
-		p := e.call("GET", path, token, nil, 200)
+		p := e.call("GET", path, nil, 200)
 		pages++
 		for _, item := range p["items"].([]any) {
 			seen[item.(obj)["id"]] = true
@@ -384,19 +266,17 @@ func TestSessionPagination(t *testing.T) {
 
 func TestConcurrentSetsGetDistinctNumbers(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("race@example.com")
-	squat := e.exerciseID(token, "squat")
-	id := e.call("POST", "/v1/sessions", token, obj{}, 201)["id"].(string)
+	squat := e.exerciseID("squat")
+	id := e.call("POST", "/v1/sessions", obj{}, 201)["id"].(string)
 	var wg sync.WaitGroup
 	for range 8 {
 		wg.Go(func() {
 			req := httptest.NewRequest("POST", "/v1/sessions/"+id+"/sets", strings.NewReader(`{"exercise_id":"`+squat+`","reps":1}`))
-			req.Header.Set("Authorization", "Bearer "+token)
 			e.h.ServeHTTP(httptest.NewRecorder(), req)
 		})
 	}
 	wg.Wait()
-	require.Len(t, e.call("GET", "/v1/sessions/"+id, token, nil, 200)["sets"], 8)
+	require.Len(t, e.call("GET", "/v1/sessions/"+id, nil, 200)["sets"], 8)
 }
 
 const aiResult = `{"exercise":"squat","status":"completed","reason":null,"pipeline_version":"test","video":{"duration_s":5,"frames_analyzed":75,"frames_with_pose":75},"movement":"squat","view":"side","rep_count":2,"reps":[],"summary":{"mean_min_knee_angle_deg":80,"mean_knee_rom_deg":90,"mean_max_trunk_lean_deg":30},"observations":[],"not_assessed":["knee_valgus"]}`
@@ -422,7 +302,6 @@ func videoRequest(t *testing.T, fields map[string]string, video []byte) *http.Re
 
 func TestAnalysisFlow(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("ai@example.com")
 	video := bytes.Repeat([]byte("v"), 100_000)
 	valid := map[string]string{"exercise": "squat", "consent": "true"}
 	calls := 0
@@ -444,7 +323,7 @@ func TestAnalysisFlow(t *testing.T) {
 
 	reject := func(fields map[string]string, body []byte, status int, want string) {
 		t.Helper()
-		res, _ := e.send(videoRequest(t, fields, body), token, status)
+		res, _ := e.send(videoRequest(t, fields, body), status)
 		require.Equal(t, want, code(res))
 	}
 	reject(map[string]string{"exercise": "squat"}, video, 422, "consent_required")
@@ -454,19 +333,19 @@ func TestAnalysisFlow(t *testing.T) {
 	reject(valid, make([]byte, 52<<20), 413, "video_too_large")
 	require.Zero(t, calls, "request không hợp lệ không được gửi tới AI")
 
-	a, _ := e.send(videoRequest(t, valid, video), token, 201)
+	a, _ := e.send(videoRequest(t, valid, video), 201)
 	id := a["id"].(string)
 	require.EqualValues(t, 2, a["result"].(obj)["rep_count"])
 
 	// Ghi kết quả vào buổi tập: đúng bài, chỉ một lần.
-	session := "/v1/sessions/" + e.call("POST", "/v1/sessions", token, obj{}, 201)["id"].(string)
-	set := obj{"exercise_id": e.exerciseID(token, "push-up"), "analysis_id": id, "reps": 2}
-	require.Equal(t, "analysis_mismatch", code(e.call("POST", session+"/sets", token, set, 422)))
+	session := "/v1/sessions/" + e.call("POST", "/v1/sessions", obj{}, 201)["id"].(string)
+	set := obj{"exercise_id": e.exerciseID("push-up"), "analysis_id": id, "reps": 2}
+	require.Equal(t, "analysis_mismatch", code(e.call("POST", session+"/sets", set, 422)))
 	set["exercise_id"] = a["exercise_id"]
-	e.call("POST", session+"/sets", token, set, 201)
-	require.Equal(t, "analysis_used", code(e.call("POST", session+"/sets", token, set, 409)))
-	require.NotNil(t, e.call("GET", "/v1/analyses/"+id, token, nil, 200)["session_id"])
-	list := e.call("GET", "/v1/analyses", token, nil, 200)["items"].([]any)
+	e.call("POST", session+"/sets", set, 201)
+	require.Equal(t, "analysis_used", code(e.call("POST", session+"/sets", set, 409)))
+	require.NotNil(t, e.call("GET", "/v1/analyses/"+id, nil, 200)["session_id"])
+	list := e.call("GET", "/v1/analyses", nil, 200)["items"].([]any)
 	require.EqualValues(t, 90, list[0].(obj)["mean_rom_deg"])
 
 	fail := func(status int, body string) {
@@ -479,56 +358,78 @@ func TestAnalysisFlow(t *testing.T) {
 	fail(500, "oops")
 	reject(valid, video, 503, "ai_unavailable")
 
-	e.call("DELETE", "/v1/analyses/"+id, token, nil, 204)
-	require.Len(t, e.call("GET", session, token, nil, 200)["sets"], 1, "xóa phân tích không xóa hiệp tập")
+	e.call("DELETE", "/v1/analyses/"+id, nil, 204)
+	require.Len(t, e.call("GET", session, nil, 200)["sets"], 1, "xóa phân tích không xóa hiệp tập")
 }
 
-func TestUsersCannotReachEachOthersData(t *testing.T) {
+func TestCrossOriginWritesAreRejected(t *testing.T) {
 	e := newEnv(t)
-	owner, other := e.user("owner@example.com"), e.user("other@example.com")
-	e.ai = func(w http.ResponseWriter, r *http.Request) { io.Copy(io.Discard, r.Body); io.WriteString(w, aiResult) }
-	squat := e.exerciseID(owner, "squat")
-	plan := obj{"name": "W", "exercises": []obj{{"exercise_id": squat, "target_sets": 1, "target_reps": 1}}}
-	workout := e.call("POST", "/v1/workouts", owner, plan, 201)["id"].(string)
-	session := e.call("POST", "/v1/sessions", owner, obj{}, 201)["id"].(string)
-	set := e.call("POST", "/v1/sessions/"+session+"/sets", owner, obj{"exercise_id": squat, "reps": 1}, 201)["sets"].([]any)[0].(obj)["id"].(string)
-	a, _ := e.send(videoRequest(t, map[string]string{"exercise": "squat", "consent": "true"}, []byte("v")), owner, 201)
-	analysisID := a["id"].(string)
-
-	for _, c := range []struct {
-		method, path string
-		body         any
-	}{
-		{"GET", "/v1/workouts/" + workout, nil}, {"PUT", "/v1/workouts/" + workout, plan}, {"DELETE", "/v1/workouts/" + workout, nil},
-		{"GET", "/v1/sessions/" + session, nil}, {"POST", "/v1/sessions/" + session + "/end", obj{"status": "cancelled"}},
-		{"POST", "/v1/sessions/" + session + "/sets", obj{"exercise_id": squat, "reps": 1}},
-		{"DELETE", "/v1/sessions/" + session + "/sets/" + set, nil},
-		{"POST", "/v1/sessions", obj{"workout_id": workout}},
-		{"GET", "/v1/analyses/" + analysisID, nil}, {"DELETE", "/v1/analyses/" + analysisID, nil},
-	} {
-		e.call(c.method, c.path, other, c.body, 404)
+	send := func(method, path, header, value string, want int) obj {
+		t.Helper()
+		req := httptest.NewRequest(method, path, strings.NewReader("{}"))
+		req.Header.Set(header, value)
+		res, _ := e.send(req, want)
+		return res
 	}
-	mine := e.call("POST", "/v1/sessions", other, obj{}, 201)["id"].(string)
-	e.call("POST", "/v1/sessions/"+mine+"/sets", other, obj{"exercise_id": squat, "analysis_id": analysisID, "reps": 1}, 404)
-	for _, path := range []string{"/v1/workouts", "/v1/analyses"} {
-		require.Empty(t, e.call("GET", path, other, nil, 200)["items"])
-	}
+	e.call("PUT", "/v1/me", obj{"display_name": "Lan"}, 200)
+	require.Equal(t, "cross_origin", code(send("POST", "/v1/me/deletion", "Sec-Fetch-Site", "cross-site", 403)))
+	require.Equal(t, "cross_origin", code(send("POST", "/v1/me/deletion", "Origin", "http://evil.example", 403)))
+	require.Equal(t, "Lan", e.call("GET", "/v1/me", nil, 200)["display_name"])
+	send("POST", "/v1/sessions", "Sec-Fetch-Site", "same-origin", 201)
 }
 
-func TestDeleteAccountRemovesEverything(t *testing.T) {
+func TestDeleteAllDataResetsEverything(t *testing.T) {
 	e := newEnv(t)
-	token := e.user("gone@example.com")
-	squat := e.exerciseID(token, "squat")
+	squat := e.exerciseID("squat")
 	e.ai = func(w http.ResponseWriter, r *http.Request) { io.Copy(io.Discard, r.Body); io.WriteString(w, aiResult) }
-	a, _ := e.send(videoRequest(t, map[string]string{"exercise": "squat", "consent": "true"}, []byte("v")), token, 201)
-	id := e.call("POST", "/v1/sessions", token, obj{}, 201)["id"].(string)
-	e.call("POST", "/v1/sessions/"+id+"/sets", token, obj{"exercise_id": squat, "analysis_id": a["id"], "reps": 1}, 201)
+	e.call("PUT", "/v1/me", obj{"display_name": "Lan", "height_cm": 160, "weight_kg": 50, "goal": "strength"}, 200)
+	w := e.call("POST", "/v1/workouts", obj{"name": "W", "exercises": []obj{{"exercise_id": squat, "target_sets": 1, "target_reps": 1}}}, 201)
+	a, _ := e.send(videoRequest(t, map[string]string{"exercise": "squat", "consent": "true"}, []byte("v")), 201)
+	id := e.call("POST", "/v1/sessions", obj{"workout_id": w["id"]}, 201)["id"].(string)
+	e.call("POST", "/v1/sessions/"+id+"/sets", obj{"exercise_id": squat, "analysis_id": a["id"], "reps": 1}, 201)
 
-	require.Equal(t, "invalid_credentials", code(e.call("POST", "/v1/me/deletion", token, obj{"password": "wrong"}, 401)))
-	e.call("POST", "/v1/me/deletion", token, obj{"password": password}, 204)
-	for _, table := range []string{"users", "profiles", "refresh_tokens", "workout_sessions", "session_sets", "analyses"} {
+	e.call("POST", "/v1/me/deletion", nil, 204)
+	for _, table := range []string{"workouts", "workout_exercises", "workout_sessions", "session_sets", "analyses"} {
 		var n int
 		require.NoError(t, e.pool.QueryRow(t.Context(), "SELECT count(*) FROM "+table).Scan(&n))
 		require.Zero(t, n, table)
 	}
+	me := e.call("GET", "/v1/me", nil, 200)
+	require.Equal(t, "Bạn", me["display_name"])
+	for _, field := range []string{"height_cm", "weight_kg", "goal"} {
+		require.Nil(t, me[field], field)
+	}
+	e.call("POST", "/v1/sessions", obj{}, 201)
+}
+
+func TestSingleUserMigrationKeepsExistingAccount(t *testing.T) {
+	e := newEnv(t)
+	exec := func(sql string) error {
+		_, err := e.pool.Exec(t.Context(), sql)
+		return err
+	}
+	file := func(direction string) string {
+		sql, err := os.ReadFile("../../db/migrations/000003_single_user." + direction + ".sql")
+		require.NoError(t, err)
+		return string(sql)
+	}
+	e.call("PUT", "/v1/me", obj{"display_name": "Lan"}, 200)
+	before := e.call("GET", "/v1/me", nil, 200)
+	require.NoError(t, exec(file("down")))
+	require.NoError(t, exec(file("up")))
+	require.Equal(t, before, e.call("GET", "/v1/me", nil, 200), "tài khoản sẵn có phải được giữ lại")
+
+	// Nhiều tài khoản: migration phải dừng và không đổi gì.
+	require.NoError(t, exec(file("down")))
+	require.NoError(t, exec("INSERT INTO users (email, password_hash) VALUES ('b@example.com', 'x')"))
+	conn, err := e.pool.Acquire(t.Context())
+	require.NoError(t, err)
+	_, err = conn.Exec(t.Context(), file("up"))
+	require.ErrorContains(t, err, "users_single_idx")
+	_, err = conn.Exec(t.Context(), "ROLLBACK")
+	require.NoError(t, err)
+	conn.Release()
+	var emails int
+	require.NoError(t, e.pool.QueryRow(t.Context(), "SELECT count(email) FROM users").Scan(&emails))
+	require.Equal(t, 2, emails)
 }

@@ -17,13 +17,11 @@ Quyết định về phiên bản: [DEPENDENCY_MATRIX.md](../setup/DEPENDENCY_MA
 
 ## Áp dụng ở các giai đoạn sau
 
-Chủ dự án đã duyệt các đề xuất về xác thực, vai trò và ADR 0001 ngày 2026-12-24.
+Chủ dự án đã duyệt các đề xuất về xác thực, vai trò và ADR 0001 ngày 2026-12-24; phần xác thực và vai trò sau đó được thay bằng ADR 0003.
 
 | Quyết định | Lý do | Hệ quả |
 |---|---|---|
-| Access token JWT 15 phút, refresh token xoay vòng lưu dạng hash | Token lộ có thời hạn ngắn; phát hiện được token bị dùng lại | Nếu mất mạng đúng lúc đang làm mới, người dùng có thể phải đăng nhập lại |
-| Web giữ refresh token trong cookie HttpOnly | JavaScript không đọc được token | |
-| Chỉ có vai trò `user` và `admin`; cấp `admin` bằng SQL | Chưa cần giao diện quản trị | |
+| Một người dùng, không đăng nhập ([ADR 0003](../architecture/decisions/0003-single-user-no-login.md)) | Chủ dự án yêu cầu bỏ đăng nhập | Chỉ dùng trên máy cá nhân |
 | `sqlc` sinh code truy vấn; Python không truy cập database | SQL được kiểm tra lúc build; giữ ranh giới service | |
 | Phân tích đồng bộ, không lưu video ([ADR 0002](../architecture/decisions/0002-synchronous-video-analysis.md)) | Đơn giản và ít dữ liệu nhạy cảm nhất | Không phân tích lại được video cũ |
 | Squat dùng luật hình học trên MediaPipe, chưa huấn luyện mô hình ([chi tiết](../architecture/SQUAT_ANALYSIS.md)) | Chưa có dữ liệu gắn nhãn; luật giải thích được | Chỉ nhận xét độ sâu và độ duỗi gối, cần quay nghiêng |

@@ -15,7 +15,6 @@ import (
 
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/analysis"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/api"
-	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/auth"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/config"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/health"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/server"
@@ -47,11 +46,9 @@ func run() error {
 	defer pool.Close()
 
 	routes := &api.API{
-		Auth:         auth.New(pool, cfg.JWTSecret),
-		Training:     training.New(pool),
-		Analysis:     analysis.New(store.New(pool), http.DefaultClient, cfg.AIServiceURL),
-		Store:        store.New(pool),
-		SecureCookie: cfg.Env == "production",
+		Training: training.New(pool),
+		Analysis: analysis.New(store.New(pool), http.DefaultClient, cfg.AIServiceURL),
+		Store:    store.New(pool),
 	}
 	srv := &http.Server{
 		Addr: ":" + cfg.Port,

@@ -35,7 +35,7 @@ Cài `uv` 0.14.0 (<https://docs.astral.sh/uv/>) và Go 1.27.5 (<https://go.dev/d
 cp .env.example .env
 ```
 
-Thay `change-me` (cả hai chỗ phải giống nhau) và `JWT_SECRET`. Tạo giá trị ngẫu nhiên bằng `openssl rand -hex 24`. Không commit `.env`.
+Thay `change-me` (cả hai chỗ phải giống nhau). Tạo giá trị ngẫu nhiên bằng `openssl rand -hex 24`. Không commit `.env`.
 
 ## 3. Chạy toàn bộ bằng Docker
 
@@ -76,13 +76,6 @@ Thiếu `TEST_DATABASE_URL` thì các integration test bị **bỏ qua**, không
 
 Sau khi sửa `db/queries`, chạy `bin/sqlc generate`. Áp dụng migration mới: `docker compose up -d migrate` (hoặc `bin/migrate -path db/migrations -database "$DATABASE_URL" up`).
 
-Cấp quyền quản trị (thêm và sửa bài tập) chỉ làm được bằng SQL; người dùng cần đăng nhập lại:
-
-```bash
-docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
-# UPDATE users SET role = 'admin' WHERE email = '...';
-```
-
 ### Contract và TypeScript type
 
 ```bash
@@ -101,7 +94,7 @@ npx playwright install chromium && npm run test:e2e
 npm run dev                  # http://localhost:15174, /api chuyển tới localhost:18080
 ```
 
-Chạy E2E với stack Docker thật: `E2E_BASE_URL=http://127.0.0.1:15173 npm run test:e2e`. Mặc định camera giả không có người, nên kết quả đúng là "không đủ dữ liệu". Để kiểm tra đếm rep, đặt thêm `E2E_CAMERA_FILE` (file `.mjpeg`, 30 khung hình/giây, squat quay nghiêng) và `E2E_CAMERA_REPS` (số rep đúng).
+Chạy E2E với stack Docker thật: `E2E_BASE_URL=http://127.0.0.1:15173 E2E_ALLOW_DATA_RESET=1 npm run test:e2e`. **Test này xóa toàn bộ dữ liệu của ứng dụng khi kết thúc**; không đặt `E2E_ALLOW_DATA_RESET` thì luồng tập luyện bị bỏ qua. Mặc định camera giả không có người, nên kết quả đúng là "không đủ dữ liệu". Để kiểm tra đếm rep, đặt thêm `E2E_CAMERA_FILE` (file `.mjpeg`, 30 khung hình/giây, squat quay nghiêng) và `E2E_CAMERA_REPS` (số rep đúng).
 
 ## 5. Port trên host
 

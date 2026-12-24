@@ -5,7 +5,7 @@ Bộ khung dự án nghiên cứu và phát triển hệ thống huấn luyện 
 ## Stack mục tiêu
 
 - Web: React + TypeScript + Vite
-- Backend: Go (REST API, nghiệp vụ, xác thực, điều phối)
+- Backend: Go (REST API, nghiệp vụ, điều phối)
 - AI service: Python (pose estimation, feature extraction, ML inference/training)
 - Database: PostgreSQL
 - Realtime: WebSocket khi có nhu cầu

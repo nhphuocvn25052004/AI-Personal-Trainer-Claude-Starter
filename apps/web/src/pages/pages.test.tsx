@@ -1,13 +1,21 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
-import { setAccessToken, type Schemas } from '../api/client'
-import { useAuth } from '../auth'
+import type { Schemas } from '../api/client'
 import { failure, mockApi, renderApp } from '../test/render'
 
 const user = userEvent.setup()
 const noSessions = () => ({ body: { items: [], next_cursor: null } })
+
+const me = (display_name: string): Schemas['Me'] => ({
+  id: 'u',
+  display_name,
+  height_cm: null,
+  weight_kg: null,
+  goal: null,
+  created_at: '2026-12-24T01:00:00Z',
+})
 
 function analysis(result: Partial<Schemas['Analysis']['result']>): Schemas['Analysis'] {
   return {
@@ -53,46 +61,38 @@ function analysis(result: Partial<Schemas['Analysis']['result']>): Schemas['Anal
   }
 }
 
-beforeEach(() => {
-  setAccessToken('token')
-  useAuth.setState({ status: 'user' })
-})
-
-test('khách bị đưa về trang đăng nhập và quay lại đúng trang sau khi đăng nhập', async () => {
-  useAuth.setState({ status: 'guest' })
-  let sent: unknown
+test('mở ứng dụng là dùng được ngay, không cần đăng nhập', async () => {
   mockApi({
-    'POST /v1/auth/login': async (request) => {
-      sent = await request.json()
-      return { body: { access_token: 't', expires_in: 900 } }
-    },
-    'GET /v1/exercises': noSessions,
+    'GET /v1/me': () => ({ body: me('Bạn') }),
+    'GET /v1/sessions': noSessions,
+    'GET /v1/progress': () => ({
+      body: { items: [{ sessions: 0, sets: 0, reps: 0 }], next_cursor: null },
+    }),
   })
-  renderApp('/exercises')
-  await user.type(screen.getByLabelText('Email'), 'a@example.com')
-  await user.type(screen.getByLabelText('Mật khẩu'), 'secret-pass')
-  await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
-  expect(await screen.findByRole('heading', { name: 'Bài tập' })).toBeInTheDocument()
-  expect(await screen.findByText('Chưa có bài tập nào.')).toBeInTheDocument()
-  expect(sent).toEqual({ email: 'a@example.com', password: 'secret-pass' })
+  renderApp('/')
+  expect(await screen.findByRole('heading', { name: 'Chào Bạn' })).toBeInTheDocument()
+  expect(screen.queryByText(/đăng nhập|đăng xuất/i)).not.toBeInTheDocument()
 })
 
-test('đăng nhập sai và đăng ký thiếu dữ liệu hiển thị lỗi rõ ràng', async () => {
-  useAuth.setState({ status: 'guest' })
-  const calls = mockApi({ 'POST /v1/auth/login': () => failure(401, 'invalid_credentials') })
-  const view = renderApp('/login')
-  await user.type(screen.getByLabelText('Email'), 'a@example.com')
-  await user.type(screen.getByLabelText('Mật khẩu'), 'x')
-  await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng.')
-  view.unmount()
+test('xóa toàn bộ dữ liệu cần xác nhận, sau đó hồ sơ về mặc định', async () => {
+  let deleted = false
+  const calls = mockApi({
+    'GET /v1/me': () => ({ body: me(deleted ? 'Bạn' : 'Lan') }),
+    'POST /v1/me/deletion': () => {
+      deleted = true
+      return { status: 204 }
+    },
+  })
+  renderApp('/profile')
+  expect(await screen.findByLabelText('Tên hiển thị')).toHaveValue('Lan')
+  await user.click(screen.getByText('Xóa toàn bộ dữ liệu'))
+  await user.click(screen.getByRole('button', { name: 'Xóa vĩnh viễn' }))
+  expect(calls).not.toContain('POST /v1/me/deletion')
 
-  renderApp('/register')
-  await user.type(screen.getByLabelText('Mật khẩu'), 'short')
-  await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
-  expect(await screen.findByText('Mật khẩu cần ít nhất 10 ký tự.')).toBeInTheDocument()
-  expect(screen.getByLabelText('Email')).toBeInvalid()
-  expect(calls).toHaveLength(1)
+  await user.click(screen.getByRole('checkbox'))
+  await user.click(screen.getByRole('button', { name: 'Xóa vĩnh viễn' }))
+  expect(await screen.findByText('Đã xóa toàn bộ dữ liệu.')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Tên hiển thị')).toHaveValue('Bạn')
 })
 
 test('chỉ gửi video sau khi người dùng đồng ý', async () => {

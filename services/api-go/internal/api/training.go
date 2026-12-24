@@ -1,13 +1,11 @@
 package api
 
 import (
-	"errors"
 	"net/http"
 	"time"
 	_ "time/tzdata" // image alpine không có dữ liệu múi giờ
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/httpx"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/store"
@@ -24,58 +22,6 @@ func (a *API) listExercises(w http.ResponseWriter, r *http.Request) error {
 
 func (a *API) getExercise(w http.ResponseWriter, r *http.Request) error {
 	exercise, err := a.Store.GetExerciseBySlug(r.Context(), chi.URLParam(r, "slug"))
-	if err != nil {
-		return err
-	}
-	return ok(w, exercise)
-}
-
-type exerciseContent struct {
-	Name         string   `json:"name" validate:"required,max=120"`
-	Description  string   `json:"description" validate:"required,max=2000"`
-	Instructions []string `json:"instructions" validate:"required,max=20,dive,required,max=500"`
-	MuscleGroups []string `json:"muscle_groups" validate:"required,max=20,dive,required,max=50"`
-}
-
-type newExercise struct {
-	Slug string `json:"slug" validate:"required,max=80"`
-	exerciseContent
-}
-
-// createExercise không cho bật phân tích video: việc đó phụ thuộc pipeline AI, không phải dữ liệu nhập.
-func (a *API) createExercise(w http.ResponseWriter, r *http.Request) error {
-	body, err := decode[newExercise](w, r)
-	if err != nil {
-		return err
-	}
-	exercise, err := a.Store.CreateExercise(r.Context(), store.CreateExerciseParams{
-		Slug: body.Slug, Name: body.Name, Description: body.Description,
-		Instructions: body.Instructions, MuscleGroups: body.MuscleGroups,
-	})
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) {
-		switch pgErr.Code {
-		case "23505":
-			return &httpx.Error{Status: http.StatusConflict, Code: "slug_taken", Message: "slug already exists"}
-		case "23514":
-			return invalid(httpx.FieldError{Field: "slug", Rule: "slug"})
-		}
-	}
-	if err != nil {
-		return err
-	}
-	return created(w, exercise)
-}
-
-func (a *API) updateExercise(w http.ResponseWriter, r *http.Request) error {
-	body, err := decode[exerciseContent](w, r)
-	if err != nil {
-		return err
-	}
-	exercise, err := a.Store.UpdateExercise(r.Context(), store.UpdateExerciseParams{
-		Slug: chi.URLParam(r, "slug"), Name: body.Name, Description: body.Description,
-		Instructions: body.Instructions, MuscleGroups: body.MuscleGroups,
-	})
 	if err != nil {
 		return err
 	}

@@ -4,7 +4,7 @@
 Nghiên cứu và xây dựng nền tảng hỗ trợ phân tích bài tập thể hình qua camera bằng Computer Vision và Machine Learning.
 
 ## Nhóm chức năng dự kiến
-- Tài khoản, hồ sơ và cấu hình người dùng.
+- Hồ sơ và cấu hình của một người dùng, không đăng nhập.
 - Danh mục bài tập và hướng dẫn.
 - Camera capture / video upload có consent.
 - Pose estimation và keypoint processing.

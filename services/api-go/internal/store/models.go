@@ -41,16 +41,6 @@ type Profile struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
-type RefreshToken struct {
-	ID        string     `json:"id"`
-	UserID    string     `json:"user_id"`
-	FamilyID  string     `json:"family_id"`
-	TokenHash []byte     `json:"token_hash"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	RevokedAt *time.Time `json:"revoked_at"`
-	CreatedAt time.Time  `json:"created_at"`
-}
-
 type SessionSet struct {
 	ID          string    `json:"id"`
 	SessionID   string    `json:"session_id"`
@@ -63,11 +53,8 @@ type SessionSet struct {
 }
 
 type User struct {
-	ID           string    `json:"id"`
-	Email        string    `json:"email"`
-	PasswordHash string    `json:"password_hash"`
-	Role         string    `json:"role"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID        string    `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Workout struct {

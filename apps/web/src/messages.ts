@@ -2,9 +2,6 @@ import { ApiError, type Schemas } from './api/client'
 
 const errors: Record<string, string> = {
   network: 'Không kết nối được tới máy chủ. Hãy kiểm tra mạng rồi thử lại.',
-  rate_limited: 'Bạn thử quá nhiều lần. Hãy đợi một phút rồi thử lại.',
-  invalid_credentials: 'Email hoặc mật khẩu không đúng.',
-  email_taken: 'Email này đã được đăng ký.',
   not_found: 'Không tìm thấy dữ liệu.',
   session_in_progress: 'Bạn đang có một buổi tập chưa kết thúc.',
   session_ended: 'Buổi tập này đã kết thúc.',

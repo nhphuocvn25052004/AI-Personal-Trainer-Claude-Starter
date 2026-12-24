@@ -5,22 +5,19 @@ import { expect, test } from '@playwright/test'
 test.skip(!process.env.E2E_BASE_URL, 'cần E2E_BASE_URL trỏ tới stack đang chạy')
 const expectedReps = process.env.E2E_CAMERA_REPS
 
-test('đăng ký, quay video, xem kết quả, lưu buổi tập, xem tiến độ, xóa tài khoản', async ({
-  page,
-}) => {
-  test.setTimeout(120_000)
-  const password = 'e2e-password-123'
-  await page.goto('/')
-  await expect(page).toHaveURL(/login/)
-  await page.getByRole('link', { name: 'Đăng ký' }).click()
-  await page.getByLabel('Tên hiển thị').fill('Người thử')
-  await page.getByLabel('Email').fill(`e2e-${Date.now()}@example.com`)
-  await page.getByLabel('Mật khẩu').fill(password)
-  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
-  await expect(page.getByRole('heading', { name: 'Chào Người thử' })).toBeVisible()
+// Ứng dụng chỉ có một người dùng và test này xóa sạch dữ liệu ở cuối, nên phải cho phép rõ ràng.
+test.skip(
+  !process.env.E2E_ALLOW_DATA_RESET,
+  'cần E2E_ALLOW_DATA_RESET=1 vì test xóa toàn bộ dữ liệu',
+)
 
-  // Tải lại trang: phiên được khôi phục từ cookie HttpOnly.
-  await page.reload()
+test('quay video, xem kết quả, lưu buổi tập, xem tiến độ, xóa dữ liệu', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/profile')
+  await page.getByLabel('Tên hiển thị').fill('Người thử')
+  await page.getByRole('button', { name: 'Lưu hồ sơ' }).click()
+  await expect(page.getByText('Đã lưu hồ sơ.')).toBeVisible()
+  await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Chào Người thử' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Phân tích', exact: true }).click()
@@ -72,8 +69,11 @@ test('đăng ký, quay video, xem kết quả, lưu buổi tập, xem tiến đ�
   }
 
   await page.getByRole('link', { name: 'Hồ sơ' }).click()
-  await page.getByText('Xóa tài khoản').click()
-  await page.getByLabel('Nhập mật khẩu để xác nhận').fill(password)
-  await page.getByRole('button', { name: 'Xóa vĩnh viễn tài khoản' }).click()
-  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
+  await page.getByText('Xóa toàn bộ dữ liệu', { exact: true }).click()
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  await expect(page.getByText('Đã xóa toàn bộ dữ liệu.')).toBeVisible()
+  await expect(page.getByLabel('Tên hiển thị')).toHaveValue('Bạn')
+  await page.getByRole('link', { name: 'Lịch sử' }).click()
+  await expect(page.getByText('Chưa có buổi tập nào.')).toBeVisible()
 })

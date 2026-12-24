@@ -10,86 +10,40 @@ import (
 	"time"
 )
 
-const createProfile = `-- name: CreateProfile :exec
-INSERT INTO profiles (user_id, display_name) VALUES ($1, $2)
+const deleteAllData = `-- name: DeleteAllData :exec
+WITH deleted_sessions AS (DELETE FROM workout_sessions s WHERE s.user_id = $1),
+     deleted_workouts AS (DELETE FROM workouts w WHERE w.user_id = $1),
+     deleted_analyses AS (DELETE FROM analyses a WHERE a.user_id = $1)
+UPDATE profiles p SET display_name = DEFAULT, height_cm = NULL, weight_kg = NULL, goal = NULL, updated_at = now()
+WHERE p.user_id = $1
 `
 
-type CreateProfileParams struct {
-	UserID      string `json:"user_id"`
-	DisplayName string `json:"display_name"`
-}
-
-func (q *Queries) CreateProfile(ctx context.Context, arg CreateProfileParams) error {
-	_, err := q.db.Exec(ctx, createProfile, arg.UserID, arg.DisplayName)
+// One statement, so either everything is erased or nothing is. session_sets go by cascade.
+func (q *Queries) DeleteAllData(ctx context.Context, userID string) error {
+	_, err := q.db.Exec(ctx, deleteAllData, userID)
 	return err
 }
 
-const createUser = `-- name: CreateUser :one
-INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, role
+const getLocalUserID = `-- name: GetLocalUserID :one
+SELECT id FROM users
 `
 
-type CreateUserParams struct {
-	Email        string `json:"email"`
-	PasswordHash string `json:"password_hash"`
-}
-
-type CreateUserRow struct {
-	ID   string `json:"id"`
-	Role string `json:"role"`
-}
-
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateUserRow, error) {
-	row := q.db.QueryRow(ctx, createUser, arg.Email, arg.PasswordHash)
-	var i CreateUserRow
-	err := row.Scan(&i.ID, &i.Role)
-	return i, err
-}
-
-const deleteExpiredRefreshTokens = `-- name: DeleteExpiredRefreshTokens :exec
-DELETE FROM refresh_tokens WHERE user_id = $1 AND expires_at < now()
-`
-
-func (q *Queries) DeleteExpiredRefreshTokens(ctx context.Context, userID string) error {
-	_, err := q.db.Exec(ctx, deleteExpiredRefreshTokens, userID)
-	return err
-}
-
-const deleteUser = `-- name: DeleteUser :exec
-DELETE FROM users WHERE id = $1
-`
-
-func (q *Queries) DeleteUser(ctx context.Context, id string) error {
-	_, err := q.db.Exec(ctx, deleteUser, id)
-	return err
-}
-
-const getCredentialsByEmail = `-- name: GetCredentialsByEmail :one
-SELECT id, role, password_hash FROM users WHERE email = $1
-`
-
-type GetCredentialsByEmailRow struct {
-	ID           string `json:"id"`
-	Role         string `json:"role"`
-	PasswordHash string `json:"password_hash"`
-}
-
-func (q *Queries) GetCredentialsByEmail(ctx context.Context, email string) (GetCredentialsByEmailRow, error) {
-	row := q.db.QueryRow(ctx, getCredentialsByEmail, email)
-	var i GetCredentialsByEmailRow
-	err := row.Scan(&i.ID, &i.Role, &i.PasswordHash)
-	return i, err
+// The users table holds exactly one row (see migration 000003).
+func (q *Queries) GetLocalUserID(ctx context.Context) (string, error) {
+	row := q.db.QueryRow(ctx, getLocalUserID)
+	var id string
+	err := row.Scan(&id)
+	return id, err
 }
 
 const getMe = `-- name: GetMe :one
-SELECT u.id, u.email, u.role, p.display_name, p.height_cm, p.weight_kg, p.goal, u.created_at
+SELECT u.id, p.display_name, p.height_cm, p.weight_kg, p.goal, u.created_at
 FROM users u JOIN profiles p ON p.user_id = u.id
 WHERE u.id = $1
 `
 
 type GetMeRow struct {
 	ID          string    `json:"id"`
-	Email       string    `json:"email"`
-	Role        string    `json:"role"`
 	DisplayName string    `json:"display_name"`
 	HeightCm    *float64  `json:"height_cm"`
 	WeightKg    *float64  `json:"weight_kg"`
@@ -102,8 +56,6 @@ func (q *Queries) GetMe(ctx context.Context, id string) (GetMeRow, error) {
 	var i GetMeRow
 	err := row.Scan(
 		&i.ID,
-		&i.Email,
-		&i.Role,
 		&i.DisplayName,
 		&i.HeightCm,
 		&i.WeightKg,
@@ -111,94 +63,6 @@ func (q *Queries) GetMe(ctx context.Context, id string) (GetMeRow, error) {
 		&i.CreatedAt,
 	)
 	return i, err
-}
-
-const getPasswordHash = `-- name: GetPasswordHash :one
-SELECT password_hash FROM users WHERE id = $1
-`
-
-func (q *Queries) GetPasswordHash(ctx context.Context, id string) (string, error) {
-	row := q.db.QueryRow(ctx, getPasswordHash, id)
-	var password_hash string
-	err := row.Scan(&password_hash)
-	return password_hash, err
-}
-
-const getRefreshTokenForUpdate = `-- name: GetRefreshTokenForUpdate :one
-SELECT t.user_id, t.family_id, t.expires_at, t.revoked_at, u.role
-FROM refresh_tokens t JOIN users u ON u.id = t.user_id
-WHERE t.token_hash = $1
-FOR UPDATE OF t
-`
-
-type GetRefreshTokenForUpdateRow struct {
-	UserID    string     `json:"user_id"`
-	FamilyID  string     `json:"family_id"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	RevokedAt *time.Time `json:"revoked_at"`
-	Role      string     `json:"role"`
-}
-
-func (q *Queries) GetRefreshTokenForUpdate(ctx context.Context, tokenHash []byte) (GetRefreshTokenForUpdateRow, error) {
-	row := q.db.QueryRow(ctx, getRefreshTokenForUpdate, tokenHash)
-	var i GetRefreshTokenForUpdateRow
-	err := row.Scan(
-		&i.UserID,
-		&i.FamilyID,
-		&i.ExpiresAt,
-		&i.RevokedAt,
-		&i.Role,
-	)
-	return i, err
-}
-
-const insertRefreshToken = `-- name: InsertRefreshToken :exec
-INSERT INTO refresh_tokens (user_id, family_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)
-`
-
-type InsertRefreshTokenParams struct {
-	UserID    string    `json:"user_id"`
-	FamilyID  string    `json:"family_id"`
-	TokenHash []byte    `json:"token_hash"`
-	ExpiresAt time.Time `json:"expires_at"`
-}
-
-func (q *Queries) InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error {
-	_, err := q.db.Exec(ctx, insertRefreshToken,
-		arg.UserID,
-		arg.FamilyID,
-		arg.TokenHash,
-		arg.ExpiresAt,
-	)
-	return err
-}
-
-const revokeRefreshFamily = `-- name: RevokeRefreshFamily :exec
-UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL
-`
-
-func (q *Queries) RevokeRefreshFamily(ctx context.Context, familyID string) error {
-	_, err := q.db.Exec(ctx, revokeRefreshFamily, familyID)
-	return err
-}
-
-const revokeRefreshFamilyByHash = `-- name: RevokeRefreshFamilyByHash :exec
-UPDATE refresh_tokens SET revoked_at = now()
-WHERE family_id = (SELECT t.family_id FROM refresh_tokens t WHERE t.token_hash = $1) AND revoked_at IS NULL
-`
-
-func (q *Queries) RevokeRefreshFamilyByHash(ctx context.Context, tokenHash []byte) error {
-	_, err := q.db.Exec(ctx, revokeRefreshFamilyByHash, tokenHash)
-	return err
-}
-
-const revokeRefreshToken = `-- name: RevokeRefreshToken :exec
-UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1
-`
-
-func (q *Queries) RevokeRefreshToken(ctx context.Context, tokenHash []byte) error {
-	_, err := q.db.Exec(ctx, revokeRefreshToken, tokenHash)
-	return err
 }
 
 const updateProfile = `-- name: UpdateProfile :execrows

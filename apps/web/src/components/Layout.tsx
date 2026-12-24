@@ -1,8 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
-
-import { logout, restoreSession, useAuth } from '../auth'
-import { errorMessage } from '../messages'
+import { NavLink, Outlet } from 'react-router'
 
 const links = [
   ['/', 'Tổng quan'],
@@ -14,25 +10,6 @@ const links = [
 ] as const
 
 export function Layout() {
-  const status = useAuth((s) => s.status)
-  const location = useLocation()
-  const queryClient = useQueryClient()
-  const signOut = useMutation({ mutationFn: logout, onSuccess: () => queryClient.clear() })
-
-  if (status === 'loading') return <p role="status">Đang tải…</p>
-  if (status === 'error') {
-    return (
-      <main role="alert" className="narrow">
-        <p>{errorMessage(null)}</p>
-        <button type="button" onClick={() => void restoreSession()}>
-          Thử lại
-        </button>
-      </main>
-    )
-  }
-  if (status === 'guest')
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
-
   return (
     <>
       <header className="topbar">
@@ -44,15 +21,7 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <button type="button" className="quiet" onClick={() => signOut.mutate()}>
-          Đăng xuất
-        </button>
       </header>
-      {signOut.isError && (
-        <p role="alert" className="notice error">
-          {errorMessage(signOut.error)}
-        </p>
-      )}
       <main>
         <Outlet />
       </main>

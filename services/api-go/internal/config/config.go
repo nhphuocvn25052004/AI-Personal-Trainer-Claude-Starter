@@ -9,20 +9,16 @@ import (
 )
 
 type Config struct {
-	Env          string `validate:"required,oneof=development production"`
 	Port         string `validate:"required,numeric"`
 	DatabaseURL  string `validate:"required"`
 	AIServiceURL string `validate:"required,http_url"`
-	JWTSecret    string `validate:"required,min=32"`
 }
 
 func Load() (Config, error) {
 	cfg := Config{
-		Env:          os.Getenv("APP_ENV"),
 		Port:         os.Getenv("API_PORT"),
 		DatabaseURL:  os.Getenv("DATABASE_URL"),
 		AIServiceURL: os.Getenv("AI_SERVICE_URL"),
-		JWTSecret:    os.Getenv("JWT_SECRET"),
 	}
 	if err := validator.New().Struct(cfg); err != nil {
 		// Chỉ nêu tên trường, không in giá trị vì DATABASE_URL chứa mật khẩu.

@@ -91,50 +91,6 @@ func (q *Queries) CreateAnalysis(ctx context.Context, arg CreateAnalysisParams) 
 	return id, err
 }
 
-const createExercise = `-- name: CreateExercise :one
-INSERT INTO exercises (slug, name, description, instructions, muscle_groups) VALUES ($1, $2, $3, $4, $5)
-RETURNING id, slug, name, description, instructions, muscle_groups, analysis_supported
-`
-
-type CreateExerciseParams struct {
-	Slug         string   `json:"slug"`
-	Name         string   `json:"name"`
-	Description  string   `json:"description"`
-	Instructions []string `json:"instructions"`
-	MuscleGroups []string `json:"muscle_groups"`
-}
-
-type CreateExerciseRow struct {
-	ID                string   `json:"id"`
-	Slug              string   `json:"slug"`
-	Name              string   `json:"name"`
-	Description       string   `json:"description"`
-	Instructions      []string `json:"instructions"`
-	MuscleGroups      []string `json:"muscle_groups"`
-	AnalysisSupported bool     `json:"analysis_supported"`
-}
-
-func (q *Queries) CreateExercise(ctx context.Context, arg CreateExerciseParams) (CreateExerciseRow, error) {
-	row := q.db.QueryRow(ctx, createExercise,
-		arg.Slug,
-		arg.Name,
-		arg.Description,
-		arg.Instructions,
-		arg.MuscleGroups,
-	)
-	var i CreateExerciseRow
-	err := row.Scan(
-		&i.ID,
-		&i.Slug,
-		&i.Name,
-		&i.Description,
-		&i.Instructions,
-		&i.MuscleGroups,
-		&i.AnalysisSupported,
-	)
-	return i, err
-}
-
 const createSession = `-- name: CreateSession :one
 INSERT INTO workout_sessions (user_id, workout_id) VALUES ($1, $2) RETURNING id
 `
@@ -667,50 +623,6 @@ func (q *Queries) LockSession(ctx context.Context, arg LockSessionParams) (strin
 	var status string
 	err := row.Scan(&status)
 	return status, err
-}
-
-const updateExercise = `-- name: UpdateExercise :one
-UPDATE exercises SET name = $2, description = $3, instructions = $4, muscle_groups = $5 WHERE slug = $1
-RETURNING id, slug, name, description, instructions, muscle_groups, analysis_supported
-`
-
-type UpdateExerciseParams struct {
-	Slug         string   `json:"slug"`
-	Name         string   `json:"name"`
-	Description  string   `json:"description"`
-	Instructions []string `json:"instructions"`
-	MuscleGroups []string `json:"muscle_groups"`
-}
-
-type UpdateExerciseRow struct {
-	ID                string   `json:"id"`
-	Slug              string   `json:"slug"`
-	Name              string   `json:"name"`
-	Description       string   `json:"description"`
-	Instructions      []string `json:"instructions"`
-	MuscleGroups      []string `json:"muscle_groups"`
-	AnalysisSupported bool     `json:"analysis_supported"`
-}
-
-func (q *Queries) UpdateExercise(ctx context.Context, arg UpdateExerciseParams) (UpdateExerciseRow, error) {
-	row := q.db.QueryRow(ctx, updateExercise,
-		arg.Slug,
-		arg.Name,
-		arg.Description,
-		arg.Instructions,
-		arg.MuscleGroups,
-	)
-	var i UpdateExerciseRow
-	err := row.Scan(
-		&i.ID,
-		&i.Slug,
-		&i.Name,
-		&i.Description,
-		&i.Instructions,
-		&i.MuscleGroups,
-		&i.AnalysisSupported,
-	)
-	return i, err
 }
 
 const updateWorkoutName = `-- name: UpdateWorkoutName :execrows

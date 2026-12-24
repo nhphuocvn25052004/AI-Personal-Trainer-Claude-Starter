@@ -4,14 +4,6 @@ SELECT id, slug, name, description, instructions, muscle_groups, analysis_suppor
 -- name: GetExerciseBySlug :one
 SELECT id, slug, name, description, instructions, muscle_groups, analysis_supported FROM exercises WHERE slug = $1;
 
--- name: CreateExercise :one
-INSERT INTO exercises (slug, name, description, instructions, muscle_groups) VALUES ($1, $2, $3, $4, $5)
-RETURNING id, slug, name, description, instructions, muscle_groups, analysis_supported;
-
--- name: UpdateExercise :one
-UPDATE exercises SET name = $2, description = $3, instructions = $4, muscle_groups = $5 WHERE slug = $1
-RETURNING id, slug, name, description, instructions, muscle_groups, analysis_supported;
-
 -- name: CreateWorkout :one
 INSERT INTO workouts (user_id, name) VALUES ($1, $2) RETURNING id;
 

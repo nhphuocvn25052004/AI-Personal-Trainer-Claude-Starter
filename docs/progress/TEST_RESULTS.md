@@ -1,5 +1,19 @@
 # Kết quả kiểm thử
 
+## Bỏ đăng nhập (ADR 0003) — 2026-12-24
+
+| Phần | Lệnh | Kết quả |
+|---|---|---|
+| Go, unit và integration trên PostgreSQL thật | `go vet ./...`, `TEST_DATABASE_URL=... go test -race -count=1 ./...` | Đạt, 22 test |
+| Contract | `npm run check` | Type của Web khớp OpenAPI |
+| Web | `typecheck`, `lint`, `format:check`, `npm test` | Đạt, 17/17 test |
+| Web E2E trên Docker | `npm run test:e2e`, camera giả không có người | 2/2 đạt |
+
+- Trên stack Docker: database ở migration 3, không dở dang; `/v1/auth/login` trả 404; request ghi có `Origin` lạ bị trả 403.
+- Chưa chạy lại: test Python (code AI không đổi) và E2E với video squat có người.
+
+Các mục bên dưới là kết quả của phiên bản còn đăng nhập.
+
 ## Các giai đoạn sau — 2026-12-24
 
 | Phần | Lệnh | Kết quả |

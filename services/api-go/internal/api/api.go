@@ -17,65 +17,52 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/analysis"
-	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/auth"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/httpx"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/store"
 	"github.com/nhphuocvn25052004/AI-Personal-Trainer-Claude-Starter/services/api-go/internal/training"
 )
 
 type API struct {
-	Auth         *auth.Service
-	Training     *training.Service
-	Analysis     *analysis.Service
-	Store        *store.Queries
-	SecureCookie bool
+	Training *training.Service
+	Analysis *analysis.Service
+	Store    *store.Queries
 }
 
 func (a *API) Register(r chi.Router) {
 	r.Route("/v1", func(r chi.Router) {
-		r.Post("/auth/register", handle(a.register))
-		r.Post("/auth/login", handle(a.login))
-		r.Post("/auth/refresh", handle(a.refresh))
-		r.Post("/auth/logout", handle(a.logout))
+		r.Use(sameOriginOnly, a.withLocalUser)
+		r.Get("/me", handle(a.getMe))
+		r.Put("/me", handle(a.updateMe))
+		r.Post("/me/deletion", handle(a.deleteData))
 
-		r.Group(func(r chi.Router) {
-			r.Use(a.authenticate)
-			r.Get("/me", handle(a.getMe))
-			r.Put("/me", handle(a.updateMe))
-			r.Post("/me/deletion", handle(a.deleteMe))
+		r.Get("/exercises", handle(a.listExercises))
+		r.Get("/exercises/{slug}", handle(a.getExercise))
 
-			r.Get("/exercises", handle(a.listExercises))
-			r.Get("/exercises/{slug}", handle(a.getExercise))
-			r.With(requireAdmin).Post("/exercises", handle(a.createExercise))
-			r.With(requireAdmin).Put("/exercises/{slug}", handle(a.updateExercise))
+		r.Get("/workouts", handle(a.listWorkouts))
+		r.Post("/workouts", handle(a.createWorkout))
+		r.Get("/workouts/{id}", handle(a.getWorkout))
+		r.Put("/workouts/{id}", handle(a.updateWorkout))
+		r.Delete("/workouts/{id}", handle(a.deleteWorkout))
 
-			r.Get("/workouts", handle(a.listWorkouts))
-			r.Post("/workouts", handle(a.createWorkout))
-			r.Get("/workouts/{id}", handle(a.getWorkout))
-			r.Put("/workouts/{id}", handle(a.updateWorkout))
-			r.Delete("/workouts/{id}", handle(a.deleteWorkout))
+		r.Get("/sessions", handle(a.listSessions))
+		r.Post("/sessions", handle(a.startSession))
+		r.Get("/sessions/{id}", handle(a.getSession))
+		r.Post("/sessions/{id}/end", handle(a.endSession))
+		r.Post("/sessions/{id}/sets", handle(a.addSet))
+		r.Delete("/sessions/{id}/sets/{setID}", handle(a.deleteSet))
 
-			r.Get("/sessions", handle(a.listSessions))
-			r.Post("/sessions", handle(a.startSession))
-			r.Get("/sessions/{id}", handle(a.getSession))
-			r.Post("/sessions/{id}/end", handle(a.endSession))
-			r.Post("/sessions/{id}/sets", handle(a.addSet))
-			r.Delete("/sessions/{id}/sets/{setID}", handle(a.deleteSet))
+		r.Get("/analyses", handle(a.listAnalyses))
+		r.Post("/analyses", handle(a.createAnalysis))
+		r.Get("/analyses/{id}", handle(a.getAnalysis))
+		r.Delete("/analyses/{id}", handle(a.deleteAnalysis))
 
-			r.Get("/analyses", handle(a.listAnalyses))
-			r.Post("/analyses", handle(a.createAnalysis))
-			r.Get("/analyses/{id}", handle(a.getAnalysis))
-			r.Delete("/analyses/{id}", handle(a.deleteAnalysis))
-
-			r.Get("/progress", handle(a.getProgress))
-		})
+		r.Get("/progress", handle(a.getProgress))
 	})
 }
 
 var (
-	errUnauthorized = &httpx.Error{Status: http.StatusUnauthorized, Code: "unauthorized", Message: "authentication required"}
-	errForbidden    = &httpx.Error{Status: http.StatusForbidden, Code: "forbidden", Message: "insufficient permission"}
-	errNotFound     = &httpx.Error{Status: http.StatusNotFound, Code: "not_found", Message: "resource not found"}
+	errCrossOrigin = &httpx.Error{Status: http.StatusForbidden, Code: "cross_origin", Message: "cross-origin request rejected"}
+	errNotFound    = &httpx.Error{Status: http.StatusNotFound, Code: "not_found", Message: "resource not found"}
 )
 
 // serviceErrors ánh xạ lỗi nghiệp vụ sang response; lỗi không có ở đây là lỗi 500.
@@ -85,9 +72,6 @@ var serviceErrors = []struct {
 }{
 	{pgx.ErrNoRows, errNotFound},
 	{training.ErrNotFound, errNotFound},
-	{auth.ErrInvalidToken, errUnauthorized},
-	{auth.ErrInvalidCredentials, &httpx.Error{Status: http.StatusUnauthorized, Code: "invalid_credentials", Message: "email or password is incorrect"}},
-	{auth.ErrEmailTaken, &httpx.Error{Status: http.StatusConflict, Code: "email_taken", Message: "email already registered"}},
 	{training.ErrSessionInProgress, &httpx.Error{Status: http.StatusConflict, Code: "session_in_progress", Message: "another session is in progress"}},
 	{training.ErrSessionEnded, &httpx.Error{Status: http.StatusConflict, Code: "session_ended", Message: "session already ended"}},
 	{training.ErrAnalysisUsed, &httpx.Error{Status: http.StatusConflict, Code: "analysis_used", Message: "analysis already recorded in a session"}},
@@ -120,36 +104,35 @@ func handle(fn func(http.ResponseWriter, *http.Request) error) http.HandlerFunc 
 	}
 }
 
-type identityKey struct{}
+// sameOriginOnly chặn request ghi do trang web khác gửi qua trình duyệt. API không có đăng nhập
+// nên đây là lớp duy nhất ngăn một trang lạ sửa hoặc xóa dữ liệu trên máy người dùng.
+func sameOriginOnly(next http.Handler) http.Handler {
+	protection := http.NewCrossOriginProtection()
+	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		httpx.WriteError(w, r, errCrossOrigin)
+	}))
+	return protection.Handler(next)
+}
 
-func (a *API) authenticate(next http.Handler) http.Handler {
+type userKey struct{}
+
+// withLocalUser gắn ID của người dùng duy nhất vào request.
+func (a *API) withLocalUser(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		id, err := a.Auth.VerifyAccess(token)
-		if !ok || err != nil {
-			httpx.WriteError(w, r, errUnauthorized)
+		id, err := a.Store.GetLocalUserID(r.Context())
+		if err != nil {
+			slog.Error("load local user", "request_id", httpx.RequestIDFrom(r.Context()), "error", err)
+			httpx.WriteError(w, r, httpx.ErrInternal)
 			return
 		}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), identityKey{}, id)))
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userKey{}, id)))
 	})
 }
 
-func requireAdmin(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if identity(r).Role != "admin" {
-			httpx.WriteError(w, r, errForbidden)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
-}
-
-func identity(r *http.Request) auth.Identity {
-	id, _ := r.Context().Value(identityKey{}).(auth.Identity)
+func userID(r *http.Request) string {
+	id, _ := r.Context().Value(userKey{}).(string)
 	return id
 }
-
-func userID(r *http.Request) string { return identity(r).UserID }
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
 

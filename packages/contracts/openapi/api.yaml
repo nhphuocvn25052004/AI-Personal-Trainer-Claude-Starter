@@ -1,11 +1,13 @@
 openapi: 3.0.3
 info:
   title: AI Personal Trainer - Public API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Contract giữa Web và Go API.
     Endpoint nghiệp vụ nằm dưới `/v1`; endpoint vận hành không gắn phiên bản.
     Qua Web, mọi đường dẫn có thêm tiền tố `/api` do reverse proxy xử lý.
+    API không có đăng nhập và chỉ phục vụ một người dùng; không mở ra mạng công cộng.
+    Request ghi dữ liệu từ trang web khác bị từ chối với mã `cross_origin`.
 servers:
   - url: /
 paths:
@@ -42,64 +44,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Readiness" }
         default: { $ref: "#/components/responses/Error" }
-  /v1/auth/register:
-    post:
-      operationId: register
-      summary: Tạo tài khoản và đăng nhập
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/RegisterRequest" }
-      responses:
-        "201":
-          description: Thành công
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Tokens" }
-        default: { $ref: "#/components/responses/Error" }
-  /v1/auth/login:
-    post:
-      operationId: login
-      summary: Đăng nhập
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/LoginRequest" }
-      responses:
-        "200":
-          description: Thành công
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Tokens" }
-        default: { $ref: "#/components/responses/Error" }
-  /v1/auth/refresh:
-    post:
-      operationId: refreshTokens
-      summary: Đổi refresh token lấy cặp token mới; token cũ hết hiệu lực
-      description: Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
-      responses:
-        "200":
-          description: Thành công
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Tokens" }
-        default: { $ref: "#/components/responses/Error" }
-  /v1/auth/logout:
-    post:
-      operationId: logout
-      summary: Thu hồi phiên đăng nhập
-      description: Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
-      responses:
-        "204":
-          description: Thành công
-        default: { $ref: "#/components/responses/Error" }
   /v1/me:
     get:
       operationId: getMe
-      summary: Hồ sơ của người đang đăng nhập
-      security: [{ bearerAuth: [] }]
+      summary: Hồ sơ người dùng
       responses:
         "200":
           description: Thành công
@@ -110,7 +58,6 @@ paths:
     put:
       operationId: updateMe
       summary: Cập nhật hồ sơ
-      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -125,14 +72,8 @@ paths:
         default: { $ref: "#/components/responses/Error" }
   /v1/me/deletion:
     post:
-      operationId: deleteMe
-      summary: Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/DeletionRequest" }
+      operationId: deleteAllData
+      summary: Xóa vĩnh viễn lịch sử tập, giáo án, kết quả phân tích và đưa hồ sơ về mặc định
       responses:
         "204":
           description: Thành công
@@ -141,7 +82,6 @@ paths:
     get:
       operationId: listExercises
       summary: Danh mục bài tập
-      security: [{ bearerAuth: [] }]
       responses:
         "200":
           description: Thành công
@@ -149,47 +89,12 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ExerciseList" }
         default: { $ref: "#/components/responses/Error" }
-    post:
-      operationId: createExercise
-      summary: Thêm bài tập (admin)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/NewExercise" }
-      responses:
-        "201":
-          description: Thành công
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Exercise" }
-        default: { $ref: "#/components/responses/Error" }
   /v1/exercises/{slug}:
     get:
       operationId: getExercise
       summary: Chi tiết bài tập
-      security: [{ bearerAuth: [] }]
       parameters:
         - { name: slug, in: path, required: true, schema: { type: string } }
-      responses:
-        "200":
-          description: Thành công
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Exercise" }
-        default: { $ref: "#/components/responses/Error" }
-    put:
-      operationId: updateExercise
-      summary: Sửa bài tập (admin)
-      security: [{ bearerAuth: [] }]
-      parameters:
-        - { name: slug, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/ExerciseContent" }
       responses:
         "200":
           description: Thành công
@@ -201,7 +106,6 @@ paths:
     get:
       operationId: listWorkouts
       summary: Danh sách giáo án
-      security: [{ bearerAuth: [] }]
       responses:
         "200":
           description: Thành công
@@ -212,7 +116,6 @@ paths:
     post:
       operationId: createWorkout
       summary: Tạo giáo án
-      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -229,7 +132,6 @@ paths:
     get:
       operationId: getWorkout
       summary: Chi tiết giáo án
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       responses:
@@ -242,7 +144,6 @@ paths:
     put:
       operationId: updateWorkout
       summary: Thay nội dung giáo án
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       requestBody:
@@ -260,7 +161,6 @@ paths:
     delete:
       operationId: deleteWorkout
       summary: Xóa giáo án; lịch sử tập được giữ lại
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       responses:
@@ -271,7 +171,6 @@ paths:
     get:
       operationId: listSessions
       summary: Lịch sử buổi tập, mới nhất trước
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
@@ -286,7 +185,6 @@ paths:
     post:
       operationId: startSession
       summary: Bắt đầu buổi tập; mỗi người chỉ có một buổi đang diễn ra
-      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -303,7 +201,6 @@ paths:
     get:
       operationId: getSession
       summary: Chi tiết buổi tập
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       responses:
@@ -317,7 +214,6 @@ paths:
     post:
       operationId: endSession
       summary: Hoàn thành hoặc hủy buổi tập
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       requestBody:
@@ -336,7 +232,6 @@ paths:
     post:
       operationId: addSet
       summary: Ghi một hiệp tập
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       requestBody:
@@ -355,7 +250,6 @@ paths:
     delete:
       operationId: deleteSet
       summary: Xóa một hiệp tập
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
         - { name: setID, in: path, required: true, schema: { type: string } }
@@ -370,7 +264,6 @@ paths:
     get:
       operationId: listAnalyses
       summary: Các lần phân tích, mới nhất trước
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
@@ -384,7 +277,6 @@ paths:
     post:
       operationId: createAnalysis
       summary: Phân tích video; chỉ lưu kết quả, không lưu video
-      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -407,7 +299,6 @@ paths:
     get:
       operationId: getAnalysis
       summary: Kết quả phân tích
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       responses:
@@ -420,7 +311,6 @@ paths:
     delete:
       operationId: deleteAnalysis
       summary: Xóa kết quả phân tích
-      security: [{ bearerAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/ID" }
       responses:
@@ -431,7 +321,6 @@ paths:
     get:
       operationId: getProgress
       summary: Tổng hợp theo tuần, tính trên buổi tập đã hoàn thành
-      security: [{ bearerAuth: [] }]
       parameters:
         - { name: weeks, in: query, schema: { type: integer, minimum: 1, maximum: 52, default: 8 } }
         - { name: tz, in: query, description: Múi giờ IANA, schema: { type: string, default: UTC } }
@@ -443,8 +332,6 @@ paths:
               schema: { $ref: "#/components/schemas/Progress" }
         default: { $ref: "#/components/responses/Error" }
 components:
-  securitySchemes:
-    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   parameters:
     ID: { name: id, in: path, required: true, schema: { type: string } }
     Cursor: { name: cursor, in: query, description: Giá trị next_cursor của trang trước, schema: { type: string } }
@@ -507,36 +394,12 @@ components:
                 properties:
                   field: { type: string }
                   rule: { type: string }
-    RegisterRequest:
-      type: object
-      additionalProperties: false
-      required: [email, password, display_name]
-      properties:
-        email: { type: string, format: email, maxLength: 254 }
-        password: { type: string, minLength: 10, maxLength: 128 }
-        display_name: { type: string, minLength: 1, maxLength: 80 }
-    LoginRequest:
-      type: object
-      additionalProperties: false
-      required: [email, password]
-      properties:
-        email: { type: string }
-        password: { type: string }
-    Tokens:
-      type: object
-      additionalProperties: false
-      required: [access_token, expires_in]
-      properties:
-        access_token: { type: string }
-        expires_in: { type: integer, description: Giây }
     Me:
       type: object
       additionalProperties: false
-      required: [id, email, role, display_name, height_cm, weight_kg, goal, created_at]
+      required: [id, display_name, height_cm, weight_kg, goal, created_at]
       properties:
         id: { type: string }
-        email: { type: string }
-        role: { type: string, enum: [user, admin] }
         display_name: { type: string }
         height_cm: { type: number, nullable: true }
         weight_kg: { type: number, nullable: true }
@@ -551,31 +414,6 @@ components:
         height_cm: { type: number, nullable: true, minimum: 50, maximum: 272 }
         weight_kg: { type: number, nullable: true, minimum: 20, maximum: 500 }
         goal: { type: string, nullable: true, enum: [general_fitness, strength, muscle_gain, fat_loss, null] }
-    DeletionRequest:
-      type: object
-      additionalProperties: false
-      required: [password]
-      properties:
-        password: { type: string }
-    ExerciseContent:
-      type: object
-      additionalProperties: false
-      required: [name, description, instructions, muscle_groups]
-      properties:
-        name: { type: string }
-        description: { type: string }
-        instructions: { type: array, items: { type: string } }
-        muscle_groups: { type: array, items: { type: string } }
-    NewExercise:
-      type: object
-      additionalProperties: false
-      required: [slug, name, description, instructions, muscle_groups]
-      properties:
-        slug: { type: string }
-        name: { type: string }
-        description: { type: string }
-        instructions: { type: array, items: { type: string } }
-        muscle_groups: { type: array, items: { type: string } }
     Exercise:
       type: object
       additionalProperties: false

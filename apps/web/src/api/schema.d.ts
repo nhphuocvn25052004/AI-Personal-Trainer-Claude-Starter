@@ -38,80 +38,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Tạo tài khoản và đăng nhập */
-        post: operations["register"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Đăng nhập */
-        post: operations["login"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Đổi refresh token lấy cặp token mới; token cũ hết hiệu lực
-         * @description Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
-         */
-        post: operations["refreshTokens"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Thu hồi phiên đăng nhập
-         * @description Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
-         */
-        post: operations["logout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -119,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hồ sơ của người đang đăng nhập */
+        /** Hồ sơ người dùng */
         get: operations["getMe"];
         /** Cập nhật hồ sơ */
         put: operations["updateMe"];
@@ -139,8 +65,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu */
-        post: operations["deleteMe"];
+        /** Xóa vĩnh viễn lịch sử tập, giáo án, kết quả phân tích và đưa hồ sơ về mặc định */
+        post: operations["deleteAllData"];
         delete?: never;
         options?: never;
         head?: never;
@@ -157,8 +83,7 @@ export interface paths {
         /** Danh mục bài tập */
         get: operations["listExercises"];
         put?: never;
-        /** Thêm bài tập (admin) */
-        post: operations["createExercise"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -174,8 +99,7 @@ export interface paths {
         };
         /** Chi tiết bài tập */
         get: operations["getExercise"];
-        /** Sửa bài tập (admin) */
-        put: operations["updateExercise"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -388,26 +312,8 @@ export interface components {
                 }[];
             };
         };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-            display_name: string;
-        };
-        LoginRequest: {
-            email: string;
-            password: string;
-        };
-        Tokens: {
-            access_token: string;
-            /** @description Giây */
-            expires_in: number;
-        };
         Me: {
             id: string;
-            email: string;
-            /** @enum {string} */
-            role: "user" | "admin";
             display_name: string;
             height_cm: number | null;
             weight_kg: number | null;
@@ -422,22 +328,6 @@ export interface components {
             weight_kg: number | null;
             /** @enum {string|null} */
             goal: "general_fitness" | "strength" | "muscle_gain" | "fat_loss" | null;
-        };
-        DeletionRequest: {
-            password: string;
-        };
-        ExerciseContent: {
-            name: string;
-            description: string;
-            instructions: string[];
-            muscle_groups: string[];
-        };
-        NewExercise: {
-            slug: string;
-            name: string;
-            description: string;
-            instructions: string[];
-            muscle_groups: string[];
         };
         Exercise: {
             id: string;
@@ -714,96 +604,6 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    register: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description Thành công */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tokens"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
-    login: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Thành công */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tokens"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
-    refreshTokens: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Thành công */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tokens"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Thành công */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            default: components["responses"]["Error"];
-        };
-    };
     getMe: {
         parameters: {
             query?: never;
@@ -850,18 +650,14 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    deleteMe: {
+    deleteAllData: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeletionRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Thành công */
             204: {
@@ -894,31 +690,6 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    createExercise: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewExercise"];
-            };
-        };
-        responses: {
-            /** @description Thành công */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Exercise"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
     getExercise: {
         parameters: {
             query?: never;
@@ -929,33 +700,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            /** @description Thành công */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Exercise"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
-    updateExercise: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExerciseContent"];
-            };
-        };
         responses: {
             /** @description Thành công */
             200: {
