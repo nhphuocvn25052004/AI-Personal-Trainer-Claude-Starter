@@ -65,10 +65,10 @@ test('đăng ký, quay video, xem kết quả, lưu buổi tập, xem tiến đ�
     await expect(page.getByRole('heading', { name: 'Kết quả Squat' })).toBeVisible()
     await shot('analysis')
     await page.setViewportSize({ width: 390, height: 800 })
-    await shot('analysis-mobile')
+    await shot('analysis-narrow')
     await page.getByRole('link', { name: 'Tổng quan' }).click()
     await page.waitForTimeout(500)
-    await shot('dashboard-mobile')
+    await shot('dashboard-narrow')
   }
 
   await page.getByRole('link', { name: 'Hồ sơ' }).click()

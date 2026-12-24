@@ -27,11 +27,7 @@ export function setSessionLostHandler(handler: () => void) {
 }
 
 async function requestNewToken(): Promise<boolean> {
-  const response = await fetch(`${location.origin}/api/v1/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-  })
+  const response = await fetch(`${location.origin}/api/v1/auth/refresh`, { method: 'POST' })
   if (response.status === 401) return false
   if (!response.ok) throw new ApiError('unavailable')
   const tokens = (await response.json()) as Schemas['Tokens']

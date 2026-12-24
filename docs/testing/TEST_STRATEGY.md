@@ -9,10 +9,7 @@
 ## Web
 - Unit/component: hooks, forms, state transitions, error states.
 - E2E: sign-in, profile, exercise selection, workout session, history.
-
-## Mobile
-- Permission states, camera unavailable, recording interruption, offline/network failure.
-- Device tests for rotation, thermal behavior, FPS and camera quality.
+- Camera: permission states, camera unavailable, recording interruption, network failure.
 
 ## Python AI
 - Unit: keypoint geometry, temporal state machine, feature extraction.

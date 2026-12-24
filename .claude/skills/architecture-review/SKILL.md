@@ -6,7 +6,7 @@ description: Review system architecture, module boundaries, dependencies, API co
 # Architecture review
 
 - Read current architecture docs and inspect the actual code; do not review an imagined system.
-- Trace data flow from Web/Mobile to Go API, PostgreSQL and Python AI service.
+- Trace data flow from Web to Go API, PostgreSQL and Python AI service.
 - Check ownership boundaries: Go owns business workflows; Python owns ML/CV computation.
 - Check contracts, auth, timeout, retry, idempotency, observability and failure behavior.
 - Identify coupling, duplication, circular dependencies and premature abstraction.

@@ -7,7 +7,7 @@ description: Inspect the AI Personal Trainer repository and create or update a p
 
 1. Read root `CLAUDE.md`, README and relevant architecture documents.
 2. Inspect repository and `git status`; do not modify user work.
-3. Restate the requested outcome and classify it as research, backend, web, mobile, AI, data, infra or cross-cutting.
+3. Restate the requested outcome and classify it as research, backend, web, AI, data, infra or cross-cutting.
 4. Identify dependencies, prerequisites, assumptions, risks and out-of-scope work.
 5. Break work into independently reviewable tasks. Each task must name:
    - outcome and acceptance criteria;

@@ -81,7 +81,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đổi refresh token lấy cặp token mới; token cũ hết hiệu lực */
+        /**
+         * Đổi refresh token lấy cặp token mới; token cũ hết hiệu lực
+         * @description Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
+         */
         post: operations["refreshTokens"];
         delete?: never;
         options?: never;
@@ -98,7 +101,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Thu hồi phiên đăng nhập */
+        /**
+         * Thu hồi phiên đăng nhập
+         * @description Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
+         */
         post: operations["logout"];
         delete?: never;
         options?: never;
@@ -387,30 +393,15 @@ export interface components {
             email: string;
             password: string;
             display_name: string;
-            /**
-             * @description web nhận refresh token qua cookie HttpOnly, mobile nhận trong body
-             * @enum {string}
-             */
-            client: "web" | "mobile";
         };
         LoginRequest: {
             email: string;
             password: string;
-            /**
-             * @description web nhận refresh token qua cookie HttpOnly, mobile nhận trong body
-             * @enum {string}
-             */
-            client: "web" | "mobile";
-        };
-        RefreshRequest: {
-            /** @description Bỏ trống khi dùng cookie */
-            refresh_token?: string;
         };
         Tokens: {
             access_token: string;
             /** @description Giây */
             expires_in: number;
-            refresh_token?: string;
         };
         Me: {
             id: string;
@@ -780,11 +771,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Thành công */
             200: {
@@ -805,11 +792,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Thành công */
             204: {

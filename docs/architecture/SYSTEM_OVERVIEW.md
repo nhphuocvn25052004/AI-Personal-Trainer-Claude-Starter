@@ -3,7 +3,7 @@
 ## Logical flow
 
 ```text
-React Web / React Native Mobile
+         React Web
              |
           HTTPS
              |

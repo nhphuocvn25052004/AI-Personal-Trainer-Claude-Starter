@@ -7,7 +7,7 @@ Bạn đang làm việc trong repository AI Personal Trainer. Trước khi code:
 3. Xác nhận đây là starter skeleton, chưa có quyền tự ý thay đổi stack hoặc tạo toàn bộ ứng dụng.
 4. Chạy workflow `/project-plan`.
 5. Đề xuất:
-   - kiến trúc chi tiết và luồng dữ liệu Web/Mobile → Go API → Python AI → PostgreSQL;
+   - kiến trúc chi tiết và luồng dữ liệu Web → Go API → Python AI → PostgreSQL;
    - module boundaries và API contracts;
    - cấu trúc package cụ thể cho từng service;
    - lựa chọn công nghệ/dependency kèm lý do và tương thích phiên bản;

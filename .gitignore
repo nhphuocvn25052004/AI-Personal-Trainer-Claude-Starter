@@ -17,8 +17,6 @@ Thumbs.db
 node_modules/
 dist/
 build/
-.expo/
-.expo-shared/
 coverage/
 
 # Go

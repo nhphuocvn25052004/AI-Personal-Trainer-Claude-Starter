@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: AI Personal Trainer - Public API
-  version: 0.2.0
+  version: 0.3.0
   description: |
-    Contract giữa client (Web, Mobile) và Go API.
+    Contract giữa Web và Go API.
     Endpoint nghiệp vụ nằm dưới `/v1`; endpoint vận hành không gắn phiên bản.
     Qua Web, mọi đường dẫn có thêm tiền tố `/api` do reverse proxy xử lý.
 servers:
@@ -78,11 +78,7 @@ paths:
     post:
       operationId: refreshTokens
       summary: Đổi refresh token lấy cặp token mới; token cũ hết hiệu lực
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      description: Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
       responses:
         "200":
           description: Thành công
@@ -94,11 +90,7 @@ paths:
     post:
       operationId: logout
       summary: Thu hồi phiên đăng nhập
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      description: Refresh token nằm trong cookie HttpOnly `refresh_token` do API đặt khi đăng nhập.
       responses:
         "204":
           description: Thành công
@@ -518,25 +510,18 @@ components:
     RegisterRequest:
       type: object
       additionalProperties: false
-      required: [email, password, display_name, client]
+      required: [email, password, display_name]
       properties:
         email: { type: string, format: email, maxLength: 254 }
         password: { type: string, minLength: 10, maxLength: 128 }
         display_name: { type: string, minLength: 1, maxLength: 80 }
-        client: { type: string, enum: [web, mobile], description: 'web nhận refresh token qua cookie HttpOnly, mobile nhận trong body' }
     LoginRequest:
       type: object
       additionalProperties: false
-      required: [email, password, client]
+      required: [email, password]
       properties:
         email: { type: string }
         password: { type: string }
-        client: { type: string, enum: [web, mobile], description: 'web nhận refresh token qua cookie HttpOnly, mobile nhận trong body' }
-    RefreshRequest:
-      type: object
-      additionalProperties: false
-      properties:
-        refresh_token: { type: string, description: Bỏ trống khi dùng cookie }
     Tokens:
       type: object
       additionalProperties: false
@@ -544,7 +529,6 @@ components:
       properties:
         access_token: { type: string }
         expires_in: { type: integer, description: Giây }
-        refresh_token: { type: string }
     Me:
       type: object
       additionalProperties: false

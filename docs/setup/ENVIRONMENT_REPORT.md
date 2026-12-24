@@ -41,8 +41,6 @@ Phiên bản package: [DEPENDENCY_MATRIX.md](DEPENDENCY_MATRIX.md).
 | Go: gofmt, vet, test, `go mod verify` | Đạt |
 | Web: typecheck, ESLint, Prettier, 4 unit test, build, `npm audit` | Đạt, 0 lỗ hổng |
 | Web: Playwright E2E | Đạt với bản build cục bộ và với stack Docker |
-| Mobile: typecheck, `expo install --check`, expo-doctor 20/20, bundle Android, Metro khởi động | Đạt |
-| Mobile: quyền | Có camera và thư viện ảnh; micro và Face ID đã tắt |
 | Docker: build 4 image, 4 container healthy | Đạt |
 | Tích hợp: web → API → PostgreSQL và AI | Đạt |
 | Khi AI dừng | `/readyz` trả 503 và chỉ ra `ai`; `/healthz` vẫn 200 |
@@ -53,8 +51,6 @@ Phiên bản package: [DEPENDENCY_MATRIX.md](DEPENDENCY_MATRIX.md).
 
 ## Chưa kiểm chứng và giới hạn
 
-- Mobile chưa chạy trên thiết bị hoặc emulator; `expo start --tunnel` chưa được thử.
 - Pose Landmarker mới thử trên một ảnh mẫu. Chưa đo độ chính xác, chưa đo trên video hay nhiều điều kiện camera; con số latency không gồm giải mã video.
-- `npm audit` của mobile báo 3 lỗ hổng mức trung bình từ `minimatch` do Expo kéo vào. Cách sửa npm đề xuất là hạ xuống Expo 52 nên không áp dụng.
 - 4 GB VRAM giới hạn kích thước mô hình và batch khi huấn luyện.
 - `CLAUDE.md` nằm ở `.claude/CLAUDE.md`, không ở thư mục gốc như README mô tả.

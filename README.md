@@ -5,7 +5,6 @@ Bộ khung dự án nghiên cứu và phát triển hệ thống huấn luyện 
 ## Stack mục tiêu
 
 - Web: React + TypeScript + Vite
-- Mobile: React Native + Expo + TypeScript
 - Backend: Go (REST API, nghiệp vụ, xác thực, điều phối)
 - AI service: Python (pose estimation, feature extraction, ML inference/training)
 - Database: PostgreSQL
@@ -38,7 +37,6 @@ Bộ khung dự án nghiên cứu và phát triển hệ thống huấn luyện 
 | `/architecture-review` | Kiểm tra kiến trúc và dependency |
 | `/go-backend` | Phát triển Go API theo phân lớp |
 | `/react-web` | Phát triển Web React |
-| `/expo-mobile` | Phát triển Mobile Expo |
 | `/python-ai` | Phát triển AI/CV/ML service |
 | `/dataset-audit` | Kiểm tra dataset, nhãn, license, leakage |
 | `/ml-experiment` | Thiết kế và chạy thí nghiệm ML có thể tái lập |
@@ -53,8 +51,7 @@ Bộ khung dự án nghiên cứu và phát triển hệ thống huấn luyện 
 ```text
 AI-Personal-Trainer/
 ├── apps/
-│   ├── web/                         # React + TypeScript + Vite
-│   └── mobile/                      # React Native + Expo
+│   └── web/                         # React + TypeScript + Vite
 ├── services/
 │   ├── api-go/                      # Go REST API / business layer
 │   └── ai-python/                   # Python CV/ML service

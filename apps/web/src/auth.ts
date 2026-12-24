@@ -32,11 +32,11 @@ function signedIn(tokens: Schemas['Tokens']) {
 }
 
 export async function login(email: string, password: string) {
-  signedIn(await unwrap(api.POST('/v1/auth/login', { body: { email, password, client: 'web' } })))
+  signedIn(await unwrap(api.POST('/v1/auth/login', { body: { email, password } })))
 }
 
 export async function register(email: string, password: string, displayName: string) {
-  const body = { email, password, display_name: displayName, client: 'web' } as const
+  const body = { email, password, display_name: displayName }
   signedIn(await unwrap(api.POST('/v1/auth/register', { body })))
 }
 
@@ -47,7 +47,7 @@ export function forgetSession() {
 
 export async function logout() {
   try {
-    await unwrap(api.POST('/v1/auth/logout', { body: {} }))
+    await unwrap(api.POST('/v1/auth/logout'))
   } catch (error) {
     // 401 nghĩa là phiên đã hết; các lỗi khác phải báo vì cookie vẫn còn hiệu lực.
     if (!(error instanceof ApiError && error.code === 'unauthorized')) throw error

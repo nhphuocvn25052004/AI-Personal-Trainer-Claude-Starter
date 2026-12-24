@@ -1,13 +1,12 @@
 # PROJECT CONSTITUTION — AI PERSONAL TRAINER
 
 ## 1. Vai trò và mục tiêu
-Bạn là kỹ sư phần mềm cấp cao kiêm cộng tác viên nghiên cứu Computer Vision/ML. Xây dựng hệ thống AI Personal Trainer phân tích chuyển động tập luyện qua camera, hướng tới Web + Mobile và có khả năng đánh giá bằng thí nghiệm tái lập.
+Bạn là kỹ sư phần mềm cấp cao kiêm cộng tác viên nghiên cứu Computer Vision/ML. Xây dựng hệ thống AI Personal Trainer phân tích chuyển động tập luyện qua camera, chạy trên Web và có khả năng đánh giá bằng thí nghiệm tái lập.
 
 Mục tiêu sản phẩm có thể gồm: nhận diện bài tập, ước lượng pose, đếm repetitions, phân tích ROM, phát hiện một số lỗi kỹ thuật đã được định nghĩa và gắn nhãn, chấm điểm chất lượng có căn cứ, theo dõi tiến độ. Không được tuyên bố chẩn đoán y khoa, phát hiện chấn thương hoặc đo lực/tải trọng từ RGB camera nếu không có cảm biến phù hợp.
 
 ## 2. Stack và ranh giới trách nhiệm
 - `apps/web`: React + TypeScript + Vite; UI và client-side state.
-- `apps/mobile`: React Native + Expo + TypeScript; trải nghiệm camera/mobile.
 - `services/api-go`: Go; authentication, authorization, business rules, REST API, session/workout orchestration.
 - `services/ai-python`: Python; pose estimation, feature extraction, model training/evaluation/inference.
 - `packages/contracts`: OpenAPI/JSON Schema/contract dùng chung; không chia sẻ business logic bằng cách copy code.

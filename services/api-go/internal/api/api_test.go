@@ -151,7 +151,7 @@ func code(body obj) string { return body["error"].(obj)["code"].(string) }
 func (e *env) user(email string) string {
 	e.t.Helper()
 	return e.call("POST", "/v1/auth/register", "", obj{
-		"email": email, "password": password, "display_name": "Test", "client": "mobile"}, 201)["access_token"].(string)
+		"email": email, "password": password, "display_name": "Test"}, 201)["access_token"].(string)
 }
 
 func (e *env) exerciseID(token, slug string) string {
@@ -200,71 +200,87 @@ func TestProtectedRoutesRequireToken(t *testing.T) {
 	}
 }
 
+// session gọi endpoint xác thực với refresh token trong cookie và trả về cookie mới (nếu có).
+func (e *env) session(path string, body any, refresh string, want int) (obj, *http.Cookie) {
+	e.t.Helper()
+	var reader io.Reader
+	if body != nil {
+		raw, err := json.Marshal(body)
+		require.NoError(e.t, err)
+		reader = bytes.NewReader(raw)
+	}
+	req := httptest.NewRequest("POST", path, reader)
+	if refresh != "" {
+		req.AddCookie(&http.Cookie{Name: "refresh_token", Value: refresh})
+	}
+	res, raw := e.send(req, "", want)
+	require.NotContains(e.t, res, "refresh_token", "refresh token không được nằm trong body")
+	if cookies := raw.Cookies(); len(cookies) > 0 {
+		return res, cookies[0]
+	}
+	return res, nil
+}
+
 func TestAuthLifecycle(t *testing.T) {
 	e := newEnv(t)
-	reg := obj{"email": " Lan@Example.com ", "password": password, "display_name": "Lan", "client": "mobile"}
-	reg["email"] = "Lan@Example.com"
-	first := e.call("POST", "/v1/auth/register", "", reg, 201)
-	me := e.call("GET", "/v1/me", first["access_token"].(string), nil, 200)
+	reg := obj{"email": "Lan@Example.com", "password": password, "display_name": "Lan"}
+	body, first := e.session("/v1/auth/register", reg, "", 201)
+	me := e.call("GET", "/v1/me", body["access_token"].(string), nil, 200)
 	require.Equal(t, "lan@example.com", me["email"])
 	require.Equal(t, "user", me["role"])
 
 	reg["email"] = "lan@example.com"
 	require.Equal(t, "email_taken", code(e.call("POST", "/v1/auth/register", "", reg, 409)))
 
-	login := obj{"email": "LAN@example.com", "password": password, "client": "mobile"}
-	require.NotEmpty(t, e.call("POST", "/v1/auth/login", "", login, 200)["refresh_token"])
+	login := obj{"email": "LAN@example.com", "password": password}
+	_, cookie := e.session("/v1/auth/login", login, "", 200)
+	require.NotEmpty(t, cookie.Value)
 	login["password"] = "wrong-password"
 	require.Equal(t, "invalid_credentials", code(e.call("POST", "/v1/auth/login", "", login, 401)))
 	login["email"] = "nobody@example.com"
 	require.Equal(t, "invalid_credentials", code(e.call("POST", "/v1/auth/login", "", login, 401)))
 
 	// Xoay vòng; dùng lại token cũ phải làm hỏng cả token mới.
-	second := e.call("POST", "/v1/auth/refresh", "", obj{"refresh_token": first["refresh_token"]}, 200)
-	require.NotEqual(t, first["refresh_token"], second["refresh_token"])
-	e.call("POST", "/v1/auth/refresh", "", obj{"refresh_token": first["refresh_token"]}, 401)
-	e.call("POST", "/v1/auth/refresh", "", obj{"refresh_token": second["refresh_token"]}, 401)
+	_, second := e.session("/v1/auth/refresh", nil, first.Value, 200)
+	require.NotEqual(t, first.Value, second.Value)
+	_, cleared := e.session("/v1/auth/refresh", nil, first.Value, 401)
+	require.Negative(t, cleared.MaxAge)
+	e.session("/v1/auth/refresh", nil, second.Value, 401)
 
-	login = obj{"email": "lan@example.com", "password": password, "client": "mobile"}
-	third := e.call("POST", "/v1/auth/login", "", login, 200)
-	e.call("POST", "/v1/auth/logout", "", obj{"refresh_token": third["refresh_token"]}, 204)
-	e.call("POST", "/v1/auth/refresh", "", obj{"refresh_token": third["refresh_token"]}, 401)
+	login = obj{"email": "lan@example.com", "password": password}
+	_, third := e.session("/v1/auth/login", login, "", 200)
+	_, cleared = e.session("/v1/auth/logout", nil, third.Value, 204)
+	require.Negative(t, cleared.MaxAge)
+	e.session("/v1/auth/refresh", nil, third.Value, 401)
 
 	var stored int
 	require.NoError(t, e.pool.QueryRow(t.Context(), "SELECT count(*) FROM refresh_tokens WHERE token_hash = $1",
-		[]byte(third["refresh_token"].(string))).Scan(&stored))
+		[]byte(third.Value)).Scan(&stored))
 	require.Zero(t, stored, "không được lưu token gốc")
 }
 
 func TestExpiredRefreshToken(t *testing.T) {
 	e := newEnv(t)
-	tokens := e.call("POST", "/v1/auth/register", "", obj{"email": "a@example.com", "password": password, "display_name": "A", "client": "mobile"}, 201)
+	_, cookie := e.session("/v1/auth/register", obj{"email": "a@example.com", "password": password, "display_name": "A"}, "", 201)
 	_, err := e.pool.Exec(t.Context(), "UPDATE refresh_tokens SET expires_at = now() - interval '1 second'")
 	require.NoError(t, err)
-	e.call("POST", "/v1/auth/refresh", "", obj{"refresh_token": tokens["refresh_token"]}, 401)
+	e.session("/v1/auth/refresh", nil, cookie.Value, 401)
 }
 
-func TestWebUsesHttpOnlyCookie(t *testing.T) {
+func TestRefreshCookieIsProtected(t *testing.T) {
 	e := newEnv(t)
-	raw := `{"email":"web@example.com","password":"` + password + `","display_name":"Web","client":"web"}`
-	body, res := e.send(httptest.NewRequest("POST", "/v1/auth/register", strings.NewReader(raw)), "", 201)
-	require.NotContains(t, body, "refresh_token")
-	cookie := res.Cookies()[0]
+	_, cookie := e.session("/v1/auth/register", obj{"email": "web@example.com", "password": password, "display_name": "Web"}, "", 201)
 	require.True(t, cookie.HttpOnly)
 	require.Equal(t, http.SameSiteStrictMode, cookie.SameSite)
-
-	req := httptest.NewRequest("POST", "/v1/auth/refresh", strings.NewReader("{}"))
-	req.AddCookie(cookie)
-	_, res = e.send(req, "", 200)
-	require.NotEqual(t, cookie.Value, res.Cookies()[0].Value)
-	e.call("POST", "/v1/auth/refresh", "", obj{}, 401)
+	e.session("/v1/auth/refresh", nil, "", 401)
+	e.session("/v1/auth/logout", nil, "", 401)
 }
 
 func TestValidation(t *testing.T) {
 	e := newEnv(t)
-	res := e.call("POST", "/v1/auth/register", "", obj{"email": "bad", "password": "short", "display_name": "", "client": "tv"}, 422)
+	res := e.call("POST", "/v1/auth/register", "", obj{"email": "bad", "password": "short", "display_name": ""}, 422)
 	fields := res["error"].(obj)["fields"].([]any)
-	require.Len(t, fields, 4)
+	require.Len(t, fields, 3)
 	require.Equal(t, obj{"field": "email", "rule": "email"}, fields[0])
 
 	token := e.user("v@example.com")
@@ -290,7 +306,7 @@ func TestExerciseCatalogAdminOnly(t *testing.T) {
 
 	_, err := e.pool.Exec(t.Context(), "UPDATE users SET role = 'admin'")
 	require.NoError(t, err)
-	token = e.call("POST", "/v1/auth/login", "", obj{"email": "admin@example.com", "password": password, "client": "mobile"}, 200)["access_token"].(string)
+	token = e.call("POST", "/v1/auth/login", "", obj{"email": "admin@example.com", "password": password}, 200)["access_token"].(string)
 	require.Equal(t, false, e.call("POST", "/v1/exercises", token, content, 201)["analysis_supported"])
 	require.Equal(t, "slug_taken", code(e.call("POST", "/v1/exercises", token, content, 409)))
 	content["slug"] = "Bad Slug"

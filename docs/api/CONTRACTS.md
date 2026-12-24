@@ -5,7 +5,7 @@ Nguồn chính thức là OpenAPI trong `packages/contracts/openapi/`. Sửa con
 | Nội dung | Quyết định |
 |---|---|
 | Đường dẫn và phiên bản | `/v1` cho endpoint nghiệp vụ; `/healthz`, `/readyz` không có phiên bản |
-| Xác thực | Access token JWT 15 phút trong `Authorization: Bearer`. Refresh token dùng một lần: Web qua cookie HttpOnly, Mobile qua body. Dùng lại token cũ sẽ thu hồi cả chuỗi phiên |
+| Xác thực | Access token JWT 15 phút trong `Authorization: Bearer`. Refresh token dùng một lần: chỉ truyền qua cookie HttpOnly. Dùng lại token cũ sẽ thu hồi cả chuỗi phiên |
 | Lỗi | `{"error": {"code", "message", "request_id", "fields"?}}`; client dựa vào `code` |
 | Phân trang | `?cursor&limit`, trả `{items, next_cursor}`; `next_cursor` là `null` ở trang cuối |
 | Buổi tập | Mỗi người chỉ có một buổi `in_progress`; buổi đã kết thúc không sửa được; mỗi kết quả phân tích chỉ lưu vào một hiệp |

@@ -15,22 +15,20 @@ ADR chính thức nằm ở `docs/architecture/decisions/`. File này ghi các q
 
 Quyết định về phiên bản: [DEPENDENCY_MATRIX.md](../setup/DEPENDENCY_MATRIX.md).
 
-## Áp dụng ở Giai đoạn 2–6
+## Áp dụng ở các giai đoạn sau
 
 Chủ dự án đã duyệt các đề xuất về xác thực, vai trò và ADR 0001 ngày 2026-12-24.
 
 | Quyết định | Lý do | Hệ quả |
 |---|---|---|
 | Access token JWT 15 phút, refresh token xoay vòng lưu dạng hash | Token lộ có thời hạn ngắn; phát hiện được token bị dùng lại | Nếu mất mạng đúng lúc đang làm mới, người dùng có thể phải đăng nhập lại |
-| Web giữ refresh token trong cookie HttpOnly, Mobile trong Keychain/Keystore | JavaScript trên web không đọc được token | Hai cách truyền token, phân biệt bằng `client` khi đăng nhập |
+| Web giữ refresh token trong cookie HttpOnly | JavaScript không đọc được token | |
 | Chỉ có vai trò `user` và `admin`; cấp `admin` bằng SQL | Chưa cần giao diện quản trị | |
 | `sqlc` sinh code truy vấn; Python không truy cập database | SQL được kiểm tra lúc build; giữ ranh giới service | |
 | Phân tích đồng bộ, không lưu video ([ADR 0002](../architecture/decisions/0002-synchronous-video-analysis.md)) | Đơn giản và ít dữ liệu nhạy cảm nhất | Không phân tích lại được video cũ |
 | Squat dùng luật hình học trên MediaPipe, chưa huấn luyện mô hình ([chi tiết](../architecture/SQUAT_ANALYSIS.md)) | Chưa có dữ liệu gắn nhãn; luật giải thích được | Chỉ nhận xét độ sâu và độ duỗi gối, cần quay nghiêng |
 | Type của client sinh từ OpenAPI, có lệnh kiểm tra lệch | Web không tự khai báo schema | `packages/contracts` có TypeScript 5.9 riêng |
 | Biểu đồ web viết bằng SVG | Chỉ có một biểu đồ cột | Không thêm thư viện biểu đồ |
-
-Code mobile đã được gỡ ngày 2026-12-24 theo yêu cầu của chủ dự án; bản cuối nằm ở commit `a5f4fe7`. API vẫn giữ `client: "mobile"` (refresh token trong body) vì đây là một phần của contract.
 
 ## Chưa chốt
 

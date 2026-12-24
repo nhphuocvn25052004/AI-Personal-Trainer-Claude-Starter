@@ -74,7 +74,7 @@ test('khách bị đưa về trang đăng nhập và quay lại đúng trang sau
   await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
   expect(await screen.findByRole('heading', { name: 'Bài tập' })).toBeInTheDocument()
   expect(await screen.findByText('Chưa có bài tập nào.')).toBeInTheDocument()
-  expect(sent).toEqual({ email: 'a@example.com', password: 'secret-pass', client: 'web' })
+  expect(sent).toEqual({ email: 'a@example.com', password: 'secret-pass' })
 })
 
 test('đăng nhập sai và đăng ký thiếu dữ liệu hiển thị lỗi rõ ràng', async () => {

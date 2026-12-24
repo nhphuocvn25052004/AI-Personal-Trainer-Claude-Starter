@@ -1,6 +1,6 @@
 # Tiến độ triển khai
 
-Cập nhật: 2026-12-24. Các giai đoạn theo kế hoạch 6 bước của chủ dự án; `docs/project/ROADMAP.md` là bản nháp cũ hơn, chia 9 phase.
+Cập nhật: 2026-12-24. Các giai đoạn theo kế hoạch của chủ dự án; `docs/project/ROADMAP.md` là bản nháp cũ hơn, chia 9 phase.
 
 | Giai đoạn | Trạng thái |
 |---|---|
@@ -8,8 +8,7 @@ Cập nhật: 2026-12-24. Các giai đoạn theo kế hoạch 6 bước của ch
 | 2. Backend và Database | Xong |
 | 3. AI Computer Vision | Chạy được với squat quay nghiêng; **chưa đo độ chính xác** trên dữ liệu độc lập |
 | 4. Web frontend | Xong các màn hình yêu cầu |
-| 5. Mobile | Đã gỡ code theo yêu cầu; bản cuối ở commit `a5f4fe7` |
-| 6. Tích hợp và kiểm thử | Đạt trên Docker |
+| 5. Tích hợp và kiểm thử | Đạt trên Docker |
 
 Kết quả đo thật: [TEST_RESULTS.md](TEST_RESULTS.md). Lệnh chạy: [INSTALLATION_GUIDE.md](../setup/INSTALLATION_GUIDE.md).
 
