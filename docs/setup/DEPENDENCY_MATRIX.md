@@ -1,6 +1,6 @@
 # Ma trận dependency
 
-Phiên bản chốt ngày 2026-12-24. Nguồn chính xác tuyệt đối là lockfile: `services/ai-python/uv.lock`, `services/api-go/go.sum`, `apps/web/package-lock.json`, `apps/mobile/package-lock.json`.
+Phiên bản chốt ngày 2026-12-24. Nguồn chính xác tuyệt đối là lockfile: `services/ai-python/uv.lock`, `services/api-go/go.sum`, `apps/web/package-lock.json`.
 
 ## Toolchain
 
@@ -11,8 +11,8 @@ Phiên bản chốt ngày 2026-12-24. Nguồn chính xác tuyệt đối là loc
 | Go | 1.27.5 | API, build | go.dev/dl | Cài ở `~/.local/opt/go1.27.5` |
 | sqlc | 1.31.1 | API, dev | github.com/sqlc-dev/sqlc | CLI trong `services/api-go/bin`; sinh `internal/store` |
 | golang-migrate | 4.20.1 | API, dev | github.com/golang-migrate/migrate | CLI build với driver `postgres`; Compose dùng image cùng phiên bản |
-| Node.js | 22.22.1 (host), 22.24.0 (image build) | Web, Mobile | nodejs.org | `react-router` 8 cần Node ≥ 22.22.0 |
-| npm | 10.9.11 | Web, Mobile | npmjs.com | |
+| Node.js | 22.22.1 (host), 22.24.0 (image build) | Web | nodejs.org | `react-router` 8 cần Node ≥ 22.22.0 |
+| npm | 10.9.11 | Web | npmjs.com | |
 
 ## Python AI service
 
@@ -48,7 +48,7 @@ Quyết định:
 | golang-jwt/jwt/v5 | 5.4.0 | runtime | Access token |
 | golang.org/x/crypto | xem `go.sum` | runtime | Băm mật khẩu Argon2id |
 
-TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng trong `packages/contracts` cùng TypeScript 5.9.3 vì công cụ này chưa hỗ trợ TypeScript 6 của hai app.
+TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng trong `packages/contracts` cùng TypeScript 5.9.3 vì công cụ này chưa hỗ trợ TypeScript 6 của Web.
 
 ## Web
 
@@ -67,23 +67,6 @@ TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng 
 | Testing Library (react, dom, jest-dom, user-event) | 16.3.3, 10.4.2, 8.0.0, 14.6.15 | dev | Component test |
 | @playwright/test | 1.66.1 | dev | E2E trên Chromium |
 | eslint / typescript-eslint / prettier | 10.17.0 / 8.77.0 / 3.10.3 | dev | Lint, format |
-
-## Mobile
-
-| Package | Phiên bản | Loại | Mục đích |
-|---|---|---|---|
-| expo / react-native | 58.1.5 / 0.88.2 | runtime | Expo SDK 58 |
-| react / react-dom | 19.3.0 | runtime | Expo ghim bản này; `react-dom` phải trùng `react` để npm giải được peer dependency |
-| expo-router | 58.1.x | runtime | Navigation (kèm screens, safe-area-context, linking, constants) |
-| expo-camera, expo-image-picker, expo-file-system, expo-secure-store | 58.0.x | runtime | Camera, chọn video, file, lưu token |
-| @tanstack/react-query, zod | 5.108.9, 4.6.7 | runtime | Server state, kiểm tra dữ liệu |
-| zustand | 5.1.1 | runtime | Trạng thái đăng nhập |
-| openapi-fetch | 0.17.0 | runtime | Gọi API theo type sinh từ contract, giống Web |
-| expo-keep-awake | xem lockfile | runtime | Giữ màn hình sáng khi quay, nếu không video bị ngắt giữa chừng |
-| jest-expo / jest / @testing-library/react-native | 58.0.18 / 30.5.2 / 14.1.1 | dev | Unit và component test |
-| typescript | 6.0.3 | dev | Phiên bản theo template SDK 58 |
-
-React của Web (19.3.1) và Mobile (19.3.0) khác nhau có chủ đích: hai app có lockfile riêng và Expo quyết định phiên bản phía mobile.
 
 ## Base image
 

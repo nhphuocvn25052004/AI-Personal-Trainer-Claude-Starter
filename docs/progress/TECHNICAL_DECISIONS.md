@@ -12,7 +12,6 @@ ADR chính thức nằm ở `docs/architecture/decisions/`. File này ghi các q
 | Log không ghi query string, body, header; lỗi validation không lặp lại giá trị nhập | Tránh lộ token và dữ liệu cá nhân | Khi gỡ lỗi phải dựa vào request ID |
 | `/healthz` không kiểm tra phụ thuộc, `/readyz` thì có | Database lỗi không làm container API bị coi là hỏng | Giám sát cần xem `/readyz` |
 | `kin-openapi` (chỉ dùng trong test) | Kiểm tra response theo OpenAPI ngay trong `go test` | Không nằm trong binary |
-| `jest-expo`, React Native Testing Library | Bộ test chính thức cho Expo | Thêm cảnh báo `npm audit`, chủ yếu ở công cụ test |
 
 Quyết định về phiên bản: [DEPENDENCY_MATRIX.md](../setup/DEPENDENCY_MATRIX.md).
 
@@ -28,12 +27,12 @@ Chủ dự án đã duyệt các đề xuất về xác thực, vai trò và ADR
 | `sqlc` sinh code truy vấn; Python không truy cập database | SQL được kiểm tra lúc build; giữ ranh giới service | |
 | Phân tích đồng bộ, không lưu video ([ADR 0002](../architecture/decisions/0002-synchronous-video-analysis.md)) | Đơn giản và ít dữ liệu nhạy cảm nhất | Không phân tích lại được video cũ |
 | Squat dùng luật hình học trên MediaPipe, chưa huấn luyện mô hình ([chi tiết](../architecture/SQUAT_ANALYSIS.md)) | Chưa có dữ liệu gắn nhãn; luật giải thích được | Chỉ nhận xét độ sâu và độ duỗi gối, cần quay nghiêng |
-| Type của client sinh từ OpenAPI, có lệnh kiểm tra lệch | Hai app không tự khai báo schema | `packages/contracts` có TypeScript 5.9 riêng |
-| Mobile tải video bằng upload native | `fetch` của Expo nạp cả file vào bộ nhớ JavaScript | Luồng làm mới token được tách riêng để dùng chung |
+| Type của client sinh từ OpenAPI, có lệnh kiểm tra lệch | Web không tự khai báo schema | `packages/contracts` có TypeScript 5.9 riêng |
 | Biểu đồ web viết bằng SVG | Chỉ có một biểu đồ cột | Không thêm thư viện biểu đồ |
-| Web và Mobile mỗi bên có một `messages.ts` | Metro và Docker build của web không đọc file ngoài thư mục app nếu không cấu hình thêm | Nhãn bị lặp; phần lớn được kiểm tra đủ mã theo type sinh từ contract |
+
+Code mobile đã được gỡ ngày 2026-12-24 theo yêu cầu của chủ dự án; bản cuối nằm ở commit `a5f4fe7`. API vẫn giữ `client: "mobile"` (refresh token trong body) vì đây là một phần của contract.
 
 ## Chưa chốt
 
 - Chuyên gia nào duyệt rubric và ngưỡng squat.
-- Nơi triển khai và HTTPS. Chưa có thì Mobile không dùng được ngoài máy phát triển.
+- Nơi triển khai và HTTPS.

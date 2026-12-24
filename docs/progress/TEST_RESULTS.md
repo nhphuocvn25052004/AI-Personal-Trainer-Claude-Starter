@@ -1,5 +1,7 @@
 # Kết quả kiểm thử
 
+Code mobile đã được gỡ sau các lần chạy này; các dòng về Mobile chỉ còn giá trị lịch sử (commit `a5f4fe7`).
+
 ## Giai đoạn 2–6 — 2026-12-24
 
 | Phần | Lệnh | Kết quả |

@@ -87,7 +87,7 @@ docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
 
 ```bash
 cd packages/contracts && npm ci
-npm run generate     # sinh lại type cho Web và Mobile sau khi sửa OpenAPI
+npm run generate     # sinh lại type cho Web sau khi sửa OpenAPI
 npm run check        # báo lỗi nếu type đã sinh lệch contract
 ```
 
@@ -102,30 +102,6 @@ npm run dev                  # http://localhost:15174, /api chuyển tới local
 ```
 
 Chạy E2E với stack Docker thật: `E2E_BASE_URL=http://127.0.0.1:15173 npm run test:e2e`. Mặc định camera giả không có người, nên kết quả đúng là "không đủ dữ liệu". Để kiểm tra đếm rep, đặt thêm `E2E_CAMERA_FILE` (file `.mjpeg`, 30 khung hình/giây, squat quay nghiêng) và `E2E_CAMERA_REPS` (số rep đúng).
-
-### Mobile
-
-```bash
-cd apps/mobile
-npm ci
-npm run typecheck && npm test && npm run check:deps && npx expo-doctor
-cp .env.example .env         # đặt EXPO_PUBLIC_API_URL
-npx expo start --tunnel
-```
-
-`EXPO_PUBLIC_API_URL` theo nơi chạy app:
-
-| Nơi chạy | Giá trị | Cần thêm |
-|---|---|---|
-| Điện thoại Android cắm USB | `http://localhost:18080` | Trên Windows: `adb reverse tcp:18080 tcp:18080` |
-| Android emulator trên Windows | `http://10.0.2.2:18080` | |
-| iPhone, hoặc Android không cắm USB | Địa chỉ HTTPS trỏ tới API | Chưa có sẵn: port chỉ mở trên `127.0.0.1` |
-
-Các cách trên **chưa được kiểm chứng trên thiết bị thật**. Không mở port API ra mạng LAN bằng HTTP thường: mật khẩu và video sẽ đi qua mạng không mã hóa.
-
-Quét mã QR bằng Expo Go hoặc development build hỗ trợ SDK 58. WSL2 mặc định dùng mạng NAT nên điện thoại không gọi thẳng được vào Metro; `--tunnel` giải quyết việc này (Expo sẽ hỏi cài thêm `@expo/ngrok`).
-
-Muốn chạy Expo trực tiếp trên Windows thì cần Node ≥ 22.13 trên Windows và một bản clone nằm trên ổ Windows. Không dùng chung `node_modules` giữa WSL và Windows.
 
 ## 5. Port trên host
 
@@ -148,5 +124,4 @@ Chỉ mở trên `127.0.0.1`. Các port mặc định quen thuộc (5432, 8000, 
 | API trả 503 ở `/readyz` | Xem `checks` để biết `database` hay `ai` lỗi, rồi `docker compose logs api` |
 | `password authentication failed` sau khi đổi `.env` | Mật khẩu chỉ được đặt khi volume tạo lần đầu; đổi trong DB bằng `ALTER USER` |
 | `npm` báo `EBADENGINE` | Dùng Node ≥ 22.22.0 |
-| `npm` báo `ERESOLVE` ở mobile | Cài package native bằng `npx expo install`, giữ `react-dom` trùng phiên bản `react` |
 | `torch.cuda.is_available()` là `False` trên host | Kiểm tra `nvidia-smi` trong WSL và chắc chắn đã sync với `--extra cu132` |
