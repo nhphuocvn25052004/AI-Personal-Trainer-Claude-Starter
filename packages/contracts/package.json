@@ -1,0 +1,13 @@
+{
+  "name": "@ai-personal-trainer/contracts",
+  "private": true,
+  "description": "Sinh kiểu TypeScript từ OpenAPI. Tách riêng vì openapi-typescript cần TypeScript 5.",
+  "scripts": {
+    "generate": "for app in web mobile; do openapi-typescript openapi/api.yaml -o ../../apps/$app/src/api/schema.d.ts; done",
+    "check": "for app in web mobile; do openapi-typescript openapi/api.yaml -o ../../apps/$app/src/api/schema.d.ts --check; done"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

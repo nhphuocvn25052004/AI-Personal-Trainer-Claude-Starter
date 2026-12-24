@@ -1,0 +1,15 @@
+# Bật GPU NVIDIA cho AI service trên WSL2, không cần NVIDIA Container Toolkit:
+#   docker compose -f compose.yaml -f compose.gpu.yaml up -d --build ai
+# Chỉ dùng được trên WSL2: GPU được truy cập qua /dev/dxg và driver do Windows cung cấp.
+services:
+  ai:
+    build:
+      args:
+        TORCH_VARIANT: cu132
+    image: ai-personal-trainer/ai:cu132
+    devices:
+      - /dev/dxg:/dev/dxg
+    volumes:
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+    environment:
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib

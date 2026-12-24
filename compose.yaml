@@ -1,0 +1,79 @@
+name: ai-personal-trainer
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.24
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Tạo .env từ .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Tạo .env từ .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?Tạo .env từ .env.example}
+    volumes:
+      # Từ PostgreSQL 18, image lưu dữ liệu trong thư mục con theo major version.
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Chạy migration rồi thoát; api chỉ khởi động khi bước này thành công.
+  migrate:
+    image: migrate/migrate:v4.20.1
+    command: ["-path", "/migrations", "-database", "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable", "up"]
+    volumes:
+      - ./services/api-go/db/migrations:/migrations:ro
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  ai:
+    build:
+      context: services/ai-python
+    image: ai-personal-trainer/ai:cpu
+    volumes:
+      # Model weights được mount, không nằm trong image.
+      - ./services/ai-python/models:/srv/models:ro
+    ports:
+      - "127.0.0.1:${AI_HOST_PORT:-18090}:8000"
+    networks: [backend]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: services/api-go
+    image: ai-personal-trainer/api:dev
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      JWT_SECRET: ${JWT_SECRET:?Tạo .env từ .env.example}
+      API_PORT: "8080"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      AI_SERVICE_URL: http://ai:8000
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-18080}:8080"
+    networks: [frontend, backend]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      ai: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: apps/web
+    image: ai-personal-trainer/web:dev
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-15173}:8080"
+    networks: [frontend]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  postgres_data:

@@ -12,7 +12,7 @@ Bộ khung dự án nghiên cứu và phát triển hệ thống huấn luyện 
 - Realtime: WebSocket khi có nhu cầu
 - Infra: Docker Compose cho môi trường local
 
-> Đây là kiến trúc mục tiêu. Chưa có mã nghiệp vụ và chưa khóa phiên bản thư viện. Claude phải kiểm tra môi trường, đề xuất phiên bản tương thích và xin xác nhận trước khi tạo/cài dependency lớn.
+> Trạng thái hiện tại: [docs/progress/IMPLEMENTATION_PROGRESS.md](docs/progress/IMPLEMENTATION_PROGRESS.md). Cách chạy: [docs/setup/INSTALLATION_GUIDE.md](docs/setup/INSTALLATION_GUIDE.md). Claude phải kiểm tra môi trường, đề xuất phiên bản tương thích và xin xác nhận trước khi tạo/cài dependency lớn.
 
 ## Bắt đầu
 

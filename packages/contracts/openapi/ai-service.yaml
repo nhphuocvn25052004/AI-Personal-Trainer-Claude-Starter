@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: AI Personal Trainer - AI Service (nội bộ)
+  version: 0.1.0
+  description: Contract giữa Go API và Python AI service. Client không gọi trực tiếp service này.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: AI service còn sống và thiết bị tính toán đang dùng
+      responses:
+        "200":
+          description: Còn sống
+          headers:
+            X-Request-ID: { $ref: "api.yaml#/components/headers/RequestID" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        default: { $ref: "api.yaml#/components/responses/Error" }
+  /v1/analyses:
+    post:
+      operationId: analyzeVideo
+      summary: Phân tích một video tập luyện; video bị xóa ngay sau khi xử lý
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [exercise, video]
+              properties:
+                exercise: { type: string, enum: [squat] }
+                video: { type: string, format: binary }
+      responses:
+        "200":
+          description: Kết quả, kể cả khi không đủ dữ liệu để đánh giá
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnalysisResult" }
+        default:
+          description: |
+            Lỗi. Mã có thể gặp: `invalid_video`, `video_too_long`, `video_too_large`,
+            `busy`, `model_unavailable`.
+          content:
+            application/json:
+              schema: { $ref: "api.yaml#/components/schemas/ErrorResponse" }
+components:
+  schemas:
+    AnalysisResult:
+      type: object
+      additionalProperties: false
+      required: [exercise, status, reason, pipeline_version, video, movement, view, rep_count, reps, summary, observations, not_assessed]
+      properties:
+        exercise: { type: string, enum: [squat] }
+        status:
+          type: string
+          enum: [completed, insufficient_data]
+          description: insufficient_data nghĩa là không đưa ra bất kỳ đánh giá nào; xem reason.
+        reason:
+          type: string
+          nullable: true
+          enum: [no_person, low_visibility, side_view_required, movement_not_recognized, null]
+        pipeline_version: { type: string }
+        video:
+          type: object
+          additionalProperties: false
+          required: [duration_s, frames_analyzed, frames_with_pose]
+          properties:
+            duration_s: { type: number }
+            frames_analyzed: { type: integer }
+            frames_with_pose: { type: integer }
+        movement:
+          type: string
+          enum: [squat, unknown]
+          description: Nhận diện theo luật hình học, không phải mô hình đã huấn luyện.
+        view:
+          type: string
+          enum: [side, not_side, unknown]
+        rep_count: { type: integer, minimum: 0 }
+        reps:
+          type: array
+          items: { $ref: "#/components/schemas/Rep" }
+        summary:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required: [mean_min_knee_angle_deg, mean_knee_rom_deg, mean_max_trunk_lean_deg]
+          properties:
+            mean_min_knee_angle_deg: { type: number }
+            mean_knee_rom_deg: { type: number }
+            mean_max_trunk_lean_deg: { type: number }
+        observations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, rep_indexes]
+            properties:
+              code: { type: string, enum: [depth_above_parallel, incomplete_extension] }
+              rep_indexes: { type: array, items: { type: integer } }
+        not_assessed:
+          type: array
+          description: Các lỗi kỹ thuật hệ thống chưa có cơ sở để đánh giá.
+          items: { type: string, enum: [knee_valgus, heel_rise, lumbar_flexion] }
+    Rep:
+      type: object
+      additionalProperties: false
+      required: [index, start_s, bottom_s, end_s, min_knee_angle_deg, min_hip_angle_deg, max_trunk_lean_deg, knee_rom_deg, end_knee_angle_deg, reached_parallel]
+      properties:
+        index: { type: integer, minimum: 1 }
+        start_s: { type: number }
+        bottom_s: { type: number }
+        end_s: { type: number }
+        min_knee_angle_deg: { type: number }
+        min_hip_angle_deg: { type: number }
+        max_trunk_lean_deg: { type: number }
+        knee_rom_deg: { type: number }
+        end_knee_angle_deg: { type: number }
+        reached_parallel:
+          type: boolean
+          description: Ở điểm thấp nhất, tâm khớp hông ngang hoặc thấp hơn tâm khớp gối.
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, device]
+      properties:
+        status: { type: string, enum: [ok] }
+        device: { type: string, enum: [cpu, cuda] }

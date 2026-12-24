@@ -1,0 +1,7 @@
+file,sha256,split,expected_reps,license,source
+demo.webm,2440985661c3533a4ce78472b0f4577dbdf023aff3f8f9a225bbb5ff8071b1e9,dev,,CC BY 3.0,https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm
+goblet.webm,6243dac8a45745f8c4b23c1c5b31f91f51b86cd7438fa1399caa0da930ada2bd,dev,,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Kettlebell_Goblet_Squat.webm
+racked.webm,2ef5733db17e192cd652e0aee400b73d3caa37f7f7394d7ab7fa058aea59ca36,dev,5,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Kettlebell_racked_squat.webm
+side.webm,5e0ded0810d73db0acfb3bbdf71a181e512607db16c1fde8d2ed30bb18ca840d,dev,6,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm
+raise.webm,18c66dcb8323d14a8e0197ea4f379e609b068d9b2cd2233d8b60d8fa5d26fb02,dev,6,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:Squat_and_Frontal_Raise.webm
+wiki.webm,d37c07d2ae87af305a7e74ad0dc41f71281e20a0eac5a15247e792d1d56a4b32,dev,,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Squats_Wikipedia.webm

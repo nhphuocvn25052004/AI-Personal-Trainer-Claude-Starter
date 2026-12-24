@@ -62,3 +62,20 @@ data/annotations/*
 *.log
 .tmp/
 temp/
+
+# MediaPipe model assets
+*.task
+*.tflite
+
+# TypeScript / Playwright output
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Python coverage
+.coverage
+htmlcov/
+
+# Database dumps
+*.sql.gz
+backup*.sql

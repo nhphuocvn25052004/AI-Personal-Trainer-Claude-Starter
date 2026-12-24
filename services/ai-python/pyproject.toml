@@ -1,0 +1,89 @@
+[project]
+name = "ai-python"
+version = "0.0.0"
+description = "AI Personal Trainer - Python CV/ML service"
+requires-python = "==3.13.*"
+dependencies = [
+    "fastapi>=0.168.4,<0.169",
+    "uvicorn>=0.58,<0.59",
+    "pydantic>=2.14,<3",
+    "python-multipart>=0.0.37,<0.1",
+    "httpx>=0.29,<0.30",
+    "numpy>=2.5,<3",
+    "pandas>=3.1,<4",
+    "scipy>=1.18,<2",
+    "scikit-learn>=1.10,<1.11",
+    "joblib>=1.6,<2",
+    "mediapipe==1.5.0",
+    # Thay cho opencv-python: mediapipe bắt buộc bản contrib (superset); cài cả hai sẽ
+    # ghi đè lẫn nhau vì cùng cung cấp module `cv2`.
+    "opencv-contrib-python>=5.1,<6",
+]
+
+# Chọn đúng MỘT extra: cpu (mặc định cho Docker) hoặc cu132 (NVIDIA GPU).
+[project.optional-dependencies]
+cpu = ["torch==2.16.0", "torchvision==0.29.2"]
+cu132 = ["torch==2.16.0", "torchvision==0.29.2"]
+
+[dependency-groups]
+dev = [
+    "matplotlib>=3.11,<4",
+    "jupyter>=1.1,<2",
+    "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
+    "ruff>=0.17.8,<0.18",
+    "mypy>=2.5,<3",
+    "jsonschema>=4.25,<5",
+    "pyyaml>=6,<7",
+    "types-jsonschema>=4.26.0.20261223",
+    "types-pyyaml>=6.0.12.20261223",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.14"
+conflicts = [[{ extra = "cpu" }, { extra = "cu132" }]]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cu132" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cu132" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "gpu: cần CUDA khả dụng",
+    "model: cần file model MediaPipe tải bằng infra/scripts/download-pose-model.sh",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+files = ["app", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["cv2.*", "mediapipe.*", "torchvision.*", "sklearn.*", "scipy.*", "joblib.*", "pandas.*"]
+ignore_missing_imports = true
