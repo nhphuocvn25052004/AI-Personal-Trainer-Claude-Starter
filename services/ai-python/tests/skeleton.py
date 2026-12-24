@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from app.pipeline.pose import LANDMARK_COUNT, PoseSequence
+from app.pipeline.pose import PoseSequence
+from app.pose.landmarks import LANDMARK_COUNT
 
 FPS = 15
 

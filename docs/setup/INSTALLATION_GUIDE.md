@@ -40,8 +40,8 @@ Thay `change-me` (cả hai chỗ phải giống nhau). Tạo giá trị ngẫu n
 ## 3. Chạy toàn bộ bằng Docker
 
 ```bash
-infra/scripts/download-pose-model.sh   # model MediaPipe, kiểm tra checksum
-docker compose up -d --build --wait    # tự chạy migration trước khi bật API
+python3 services/ai-python/scripts/download_pose_model.py   # model MediaPipe, kiểm tra checksum
+docker compose up -d --build --wait                         # tự chạy migration trước khi bật API
 ```
 
 Mở <http://localhost:15173>. Chi tiết và GPU: [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
@@ -58,7 +58,7 @@ ruff check . && ruff format --check . && mypy && pytest
 uvicorn app.main:app --reload --port 18090
 ```
 
-`uv` tự tải Python 3.13 riêng cho dự án. Notebook: `jupyter lab`.
+`uv` tự tải Python 3.13 riêng cho dự án. Notebook: `jupyter lab`. Demo webcam, video và module pose: [README](../../services/ai-python/README.md).
 
 ### Go API
 

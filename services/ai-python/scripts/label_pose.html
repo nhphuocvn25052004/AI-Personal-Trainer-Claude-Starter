@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8" />
+<title>Gắn nhãn khớp</title>
+<style>
+  body { margin: 0; display: flex; height: 100vh; font: 16px/1.5 system-ui, sans-serif; background: #15171a; color: #eee; }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 8px; }
+  #image { cursor: crosshair; }
+  aside { width: 300px; padding: 16px; background: #202329; overflow: auto; box-sizing: border-box; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  #where { color: #b5bac3; margin: 0 0 12px; font-size: 0.9rem; }
+  #loupe { display: block; border: 1px solid #555; margin-bottom: 12px; }
+  #ask { font-size: 1.15rem; font-weight: 600; min-height: 3em; margin: 0; }
+  ol { padding-left: 1.4em; }
+  li.now { font-weight: 700; color: #ffd54a; }
+  button { font: inherit; padding: 6px 10px; margin: 0 4px 6px 0; }
+  kbd { background: #3a3f48; padding: 0 5px; border-radius: 4px; }
+  #error { color: #ff9b93; }
+</style>
+<div id="stage"><canvas id="image"></canvas></div>
+<aside>
+  <h1 id="count"></h1>
+  <p id="where"></p>
+  <canvas id="loupe" width="266" height="200"></canvas>
+  <p id="ask" role="status"></p>
+  <button id="unknown">Không xác định (X)</button>
+  <button id="undo">Lùi một khớp (Z)</button>
+  <button id="prev">← Frame trước</button>
+  <button id="next">Frame sau →</button>
+  <p id="error" role="alert"></p>
+  <ol id="list"></ol>
+  <p><b>Bấm chuột</b>: khớp thấy rõ.<br /><b>Shift + bấm</b>: khớp bị che nhưng đoán chắc được vị trí.<br /><kbd>X</kbd>: ngoài khung hình hoặc không đoán được.</p>
+  <p>Bấm vào <b>tâm khớp</b>, không phải mép quần áo. Trái và phải là của <b>người trong hình</b>: người quay mặt về phía bạn thì vai trái của họ nằm bên phải màn hình.</p>
+  <p>Có nhiều người thì chọn người đang tập chính.</p>
+</aside>
+<script>
+  const names = {
+    left_shoulder: 'Vai TRÁI', left_hip: 'Hông TRÁI', left_knee: 'Gối TRÁI', left_ankle: 'Cổ chân TRÁI',
+    right_shoulder: 'Vai PHẢI', right_hip: 'Hông PHẢI', right_knee: 'Gối PHẢI', right_ankle: 'Cổ chân PHẢI',
+  }
+  const states = { visible: 'thấy rõ', occluded: 'bị che', unknown: 'không xác định' }
+  const $ = (id) => document.getElementById(id)
+  const canvas = $('image'), view = canvas.getContext('2d'), loupe = $('loupe').getContext('2d')
+  const picture = new Image()
+  let order, frames, at = 0, joints = {}, mouse = null, saving = false
+
+  const pending = () => order.find((name) => !joints[name])
+
+  function draw() {
+    const box = $('stage').getBoundingClientRect()
+    const scale = Math.min((box.width - 16) / picture.width, (box.height - 16) / picture.height)
+    canvas.width = picture.width * scale
+    canvas.height = picture.height * scale
+    view.drawImage(picture, 0, 0, canvas.width, canvas.height)
+    for (const name of order) {
+      const joint = joints[name]
+      if (!joint || joint.state === 'unknown') continue
+      const x = joint.x * canvas.width, y = joint.y * canvas.height
+      const color = name.startsWith('left') ? '#ff6b6b' : '#5be07a'
+      view.beginPath()
+      view.arc(x, y, 5, 0, 7)
+      view.lineWidth = 2
+      view.strokeStyle = '#000'
+      view.stroke()
+      if (joint.state === 'visible') { view.fillStyle = color; view.fill() }
+      else { view.strokeStyle = color; view.stroke() }
+    }
+    drawLoupe()
+  }
+
+  // Kính lúp phóng 4 lần so với hình đang hiện, để bấm chính xác khi người ở xa.
+  function drawLoupe() {
+    const w = 266, h = 200
+    loupe.fillStyle = '#000'
+    loupe.fillRect(0, 0, w, h)
+    if (!mouse) return
+    const zoom = (4 * canvas.width) / picture.width
+    loupe.drawImage(picture, w / 2 - mouse.x * picture.width * zoom, h / 2 - mouse.y * picture.height * zoom, picture.width * zoom, picture.height * zoom)
+    loupe.strokeStyle = '#ffd54a'
+    loupe.beginPath()
+    loupe.moveTo(w / 2, 0); loupe.lineTo(w / 2, h); loupe.moveTo(0, h / 2); loupe.lineTo(w, h / 2)
+    loupe.stroke()
+  }
+
+  function refresh() {
+    const done = frames.filter((f) => f.joints && Object.keys(f.joints).length).length
+    $('count').textContent = `Đã xong ${done}/${frames.length} frame`
+    $('where').textContent = `Frame ${at + 1}: ${frames[at].video}`
+    const name = pending()
+    $('ask').textContent = name ? `Bấm vào: ${names[name]}` : done === frames.length ? 'Đã gắn nhãn xong tất cả.' : 'Frame này đã có nhãn. Bấm Z để sửa.'
+    $('list').replaceChildren(...order.map((key) => {
+      const item = document.createElement('li')
+      item.textContent = names[key] + (joints[key] ? `: ${states[joints[key].state]}` : '')
+      item.className = key === name ? 'now' : ''
+      return item
+    }))
+    draw()
+  }
+
+  function open(index) {
+    if (saving || index < 0 || index >= frames.length) return
+    at = index
+    joints = { ...frames[at].joints }
+    picture.src = `/frames/${at}`
+  }
+  picture.onload = refresh
+  picture.onerror = () => { $('error').textContent = 'Không tải được ảnh. Kiểm tra cửa sổ lệnh.' }
+
+  async function put(joint) {
+    const name = pending()
+    if (!name || saving) return
+    joints[name] = joint
+    if (pending()) return refresh()
+    saving = true
+    refresh()
+    try {
+      const response = await fetch('/api/labels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: frames[at].id, joints }),
+      })
+      if (!response.ok) throw new Error(response.status)
+      frames[at].joints = joints
+      $('error').textContent = ''
+      saving = false
+      const following = frames.findIndex((f, i) => i > at && !Object.keys(f.joints || {}).length)
+      if (following >= 0) open(following)
+      else refresh()
+    } catch {
+      saving = false
+      delete joints[name]
+      refresh()
+      $('error').textContent = 'Chưa lưu được. Kiểm tra công cụ còn chạy không, rồi bấm lại khớp cuối.'
+    }
+  }
+
+  function undo() {
+    const last = order.filter((name) => joints[name]).pop()
+    if (!last || saving) return
+    joints = { ...joints }
+    delete joints[last]
+    refresh()
+  }
+
+  const position = (event) => {
+    const box = canvas.getBoundingClientRect()
+    const clamp = (v) => Math.min(Math.max(v, 0), 1)
+    return { x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) }
+  }
+  canvas.addEventListener('mousemove', (event) => { mouse = position(event); drawLoupe() })
+  canvas.addEventListener('click', (event) => put({ state: event.shiftKey ? 'occluded' : 'visible', ...position(event) }))
+  $('unknown').onclick = () => put({ state: 'unknown' })
+  $('undo').onclick = undo
+  $('prev').onclick = () => open(at - 1)
+  $('next').onclick = () => open(at + 1)
+  addEventListener('keydown', (event) => {
+    if (event.repeat) return
+    const action = { x: () => put({ state: 'unknown' }), z: undo, ArrowLeft: () => open(at - 1), ArrowRight: () => open(at + 1) }
+    const run = action[event.key.length === 1 ? event.key.toLowerCase() : event.key]
+    if (run) { event.preventDefault(); run() }
+  })
+  addEventListener('resize', () => frames && draw())
+
+  fetch('/api/labels').then((r) => r.json()).then((data) => {
+    order = data.joints
+    frames = data.frames
+    open(Math.max(frames.findIndex((f) => !Object.keys(f.joints || {}).length), 0))
+  })
+</script>
+</html>

@@ -63,6 +63,7 @@ temp/
 
 # MediaPipe model assets
 *.task
+services/ai-python/data/
 *.tflite
 
 # TypeScript / Playwright output

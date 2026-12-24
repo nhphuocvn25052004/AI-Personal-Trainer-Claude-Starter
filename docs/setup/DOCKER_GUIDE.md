@@ -14,7 +14,7 @@
 - Các service gọi nhau bằng tên: `postgres:5432`, `http://ai:8000`, `http://api:8080`. `web` không nằm cùng mạng với database và AI.
 - Nginx trong `web` chuyển `/api/*` tới Go API và bỏ tiền tố `/api`, nên trình duyệt không cần CORS. Nginx cũng chặn body trên 55 MB và đặt Content-Security-Policy.
 - Dữ liệu PostgreSQL nằm trong named volume `ai-personal-trainer_postgres_data`.
-- Model weights không nằm trong image; `services/ai-python/models` được mount chỉ đọc vào `/srv/models`.
+- Model weights không nằm trong image; `services/ai-python/data/models` được mount chỉ đọc vào `/srv/data/models` của `ai` và vào thư mục `/models/` mà `web` phục vụ cho trình duyệt.
 - Ba image tự build đều chạy bằng user không phải root.
 
 ## Vận hành

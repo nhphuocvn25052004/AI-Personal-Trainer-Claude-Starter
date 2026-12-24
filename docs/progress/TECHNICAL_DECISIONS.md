@@ -26,6 +26,11 @@ Chủ dự án đã duyệt các đề xuất về xác thực, vai trò và ADR
 | Phân tích đồng bộ, không lưu video ([ADR 0002](../architecture/decisions/0002-synchronous-video-analysis.md)) | Đơn giản và ít dữ liệu nhạy cảm nhất | Không phân tích lại được video cũ |
 | Squat dùng luật hình học trên MediaPipe, chưa huấn luyện mô hình ([chi tiết](../architecture/SQUAT_ANALYSIS.md)) | Chưa có dữ liệu gắn nhãn; luật giải thích được | Chỉ nhận xét độ sâu và độ duỗi gối, cần quay nghiêng |
 | Type của client sinh từ OpenAPI, có lệnh kiểm tra lệch | Web không tự khai báo schema | `packages/contracts` có TypeScript 5.9 riêng |
+| `PoseDetector` là nơi duy nhất gọi MediaPipe; pipeline squat dùng lại ([chi tiết](../architecture/POSE_ESTIMATION.md)) | Tránh hai cách gọi song song | Kết quả squat không đổi, đã so từng giá trị trên 2 video |
+| Model chuyển từ `models/` sang `data/models/`; tải bằng Python thay cho script shell | Một nơi quản lý cả ba model và checksum | Máy đã cài trước đây cần chạy lại script tải |
+| Khung xương trực tiếp chạy trong trình duyệt ([ADR 0004](../architecture/decisions/0004-live-pose-in-browser.md)) | Hình camera không rời máy, không trễ mạng | Chỉ để căn vị trí; đếm rep vẫn ở Python |
+| Giữ model Lite làm mặc định sau khi thử trên dataset Kaggle ([thí nghiệm](../../research/experiments/2026-12-24-kaggle-pose-landmarker.md)) | Tỉ lệ nhận diện gần bằng Full và Heavy, nhanh nhất | Heavy là ứng viên cho video đã quay, cần đo sai số khớp trước |
+| Dataset Kaggle chỉ dùng nội bộ | CC BY-NC-SA 4.0, phần lớn lấy từ YouTube nên quyền gốc chưa rõ | Không commit, không đăng lại, không dùng thương mại |
 | Biểu đồ web viết bằng SVG | Chỉ có một biểu đồ cột | Không thêm thư viện biểu đồ |
 
 ## Chưa chốt

@@ -1,0 +1,653 @@
+path,exercise,source_group,split,cv_fold
+barbell biceps curl/barbell biceps curl_1.mp4,barbell biceps curl,0,test,
+barbell biceps curl/barbell biceps curl_10.mp4,barbell biceps curl,1,dev,3
+barbell biceps curl/barbell biceps curl_11.mp4,barbell biceps curl,2,dev,4
+barbell biceps curl/barbell biceps curl_12.mp4,barbell biceps curl,3,dev,4
+barbell biceps curl/barbell biceps curl_13.mp4,barbell biceps curl,4,test,
+barbell biceps curl/barbell biceps curl_14.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_15.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_16.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_17.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_18.mp4,barbell biceps curl,6,test,
+barbell biceps curl/barbell biceps curl_19.mp4,barbell biceps curl,6,test,
+barbell biceps curl/barbell biceps curl_2.mp4,barbell biceps curl,4,test,
+barbell biceps curl/barbell biceps curl_20.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_21.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_22.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_23.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_24.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_25.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_26.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_27.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_28.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_29.mp4,barbell biceps curl,7,dev,3
+barbell biceps curl/barbell biceps curl_3.mp4,barbell biceps curl,4,test,
+barbell biceps curl/barbell biceps curl_30.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_31.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_32.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_33.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_34.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_35.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_36.mp4,barbell biceps curl,5,dev,0
+barbell biceps curl/barbell biceps curl_37.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_38.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_39.mp4,barbell biceps curl,8,dev,1
+barbell biceps curl/barbell biceps curl_4.mp4,barbell biceps curl,9,dev,2
+barbell biceps curl/barbell biceps curl_40.mp4,barbell biceps curl,10,dev,3
+barbell biceps curl/barbell biceps curl_41.mp4,barbell biceps curl,11,dev,2
+barbell biceps curl/barbell biceps curl_42.mp4,barbell biceps curl,12,dev,4
+barbell biceps curl/barbell biceps curl_43.mp4,barbell biceps curl,13,dev,2
+barbell biceps curl/barbell biceps curl_44.mp4,barbell biceps curl,12,dev,4
+barbell biceps curl/barbell biceps curl_45.mp4,barbell biceps curl,14,test,
+barbell biceps curl/barbell biceps curl_46.mp4,barbell biceps curl,15,test,
+barbell biceps curl/barbell biceps curl_47.mp4,barbell biceps curl,15,test,
+barbell biceps curl/barbell biceps curl_48.mp4,barbell biceps curl,15,test,
+barbell biceps curl/barbell biceps curl_49.mp4,barbell biceps curl,16,dev,2
+barbell biceps curl/barbell biceps curl_5.mp4,barbell biceps curl,17,dev,4
+barbell biceps curl/barbell biceps curl_50.mp4,barbell biceps curl,16,dev,2
+barbell biceps curl/barbell biceps curl_51.mp4,barbell biceps curl,18,dev,2
+barbell biceps curl/barbell biceps curl_52.mp4,barbell biceps curl,19,dev,1
+barbell biceps curl/barbell biceps curl_53.mp4,barbell biceps curl,20,dev,2
+barbell biceps curl/barbell biceps curl_54.mp4,barbell biceps curl,21,dev,2
+barbell biceps curl/barbell biceps curl_55.mp4,barbell biceps curl,22,dev,3
+barbell biceps curl/barbell biceps curl_56.mp4,barbell biceps curl,23,dev,4
+barbell biceps curl/barbell biceps curl_57.mp4,barbell biceps curl,24,dev,2
+barbell biceps curl/barbell biceps curl_58.mp4,barbell biceps curl,25,dev,4
+barbell biceps curl/barbell biceps curl_59.mp4,barbell biceps curl,26,test,
+barbell biceps curl/barbell biceps curl_6.mp4,barbell biceps curl,27,test,
+barbell biceps curl/barbell biceps curl_60.mp4,barbell biceps curl,24,dev,2
+barbell biceps curl/barbell biceps curl_61.mp4,barbell biceps curl,2,dev,4
+barbell biceps curl/barbell biceps curl_62.mp4,barbell biceps curl,2,dev,4
+barbell biceps curl/barbell biceps curl_7.mp4,barbell biceps curl,28,dev,1
+barbell biceps curl/barbell biceps curl_8.mp4,barbell biceps curl,29,dev,3
+barbell biceps curl/barbell biceps curl_9.mp4,barbell biceps curl,2,dev,4
+bench press/bench press_1.mp4,bench press,30,test,
+bench press/bench press_10.mp4,bench press,31,dev,1
+bench press/bench press_11.mp4,bench press,31,dev,1
+bench press/bench press_12.mp4,bench press,32,dev,0
+bench press/bench press_13.mp4,bench press,33,dev,0
+bench press/bench press_14.mp4,bench press,34,dev,0
+bench press/bench press_15.mp4,bench press,35,test,
+bench press/bench press_16.mp4,bench press,36,dev,3
+bench press/bench press_17.mp4,bench press,37,test,
+bench press/bench press_18.mp4,bench press,38,dev,3
+bench press/bench press_19.mp4,bench press,39,dev,3
+bench press/bench press_2.mp4,bench press,30,test,
+bench press/bench press_20.mp4,bench press,39,dev,3
+bench press/bench press_21.mp4,bench press,40,dev,2
+bench press/bench press_22.mp4,bench press,41,dev,3
+bench press/bench press_23.mp4,bench press,41,dev,3
+bench press/bench press_24.mp4,bench press,42,test,
+bench press/bench press_25.mp4,bench press,42,test,
+bench press/bench press_26.mp4,bench press,43,dev,4
+bench press/bench press_27.mp4,bench press,43,dev,4
+bench press/bench press_28.mp4,bench press,44,dev,3
+bench press/bench press_29.mp4,bench press,45,dev,2
+bench press/bench press_3.mp4,bench press,46,test,
+bench press/bench press_30.mp4,bench press,47,dev,4
+bench press/bench press_31.mp4,bench press,45,dev,2
+bench press/bench press_32.mp4,bench press,48,dev,0
+bench press/bench press_33.mp4,bench press,45,dev,2
+bench press/bench press_34.mp4,bench press,45,dev,2
+bench press/bench press_35.mp4,bench press,49,dev,0
+bench press/bench press_36.mp4,bench press,45,dev,2
+bench press/bench press_37.mp4,bench press,48,dev,0
+bench press/bench press_38.mp4,bench press,45,dev,2
+bench press/bench press_39.mp4,bench press,50,test,
+bench press/bench press_4.mp4,bench press,51,dev,1
+bench press/bench press_40.mp4,bench press,52,dev,1
+bench press/bench press_41.mp4,bench press,53,dev,0
+bench press/bench press_42.mp4,bench press,54,dev,4
+bench press/bench press_43.mp4,bench press,55,dev,3
+bench press/bench press_44.mp4,bench press,56,test,
+bench press/bench press_45.mp4,bench press,57,dev,2
+bench press/bench press_46.mp4,bench press,58,dev,1
+bench press/bench press_47.mp4,bench press,59,dev,4
+bench press/bench press_48.mp4,bench press,60,dev,1
+bench press/bench press_49.mp4,bench press,61,dev,2
+bench press/bench press_5.mp4,bench press,51,dev,1
+bench press/bench press_50.mp4,bench press,62,dev,1
+bench press/bench press_51.mp4,bench press,63,dev,0
+bench press/bench press_52.mp4,bench press,59,dev,4
+bench press/bench press_53.mp4,bench press,64,dev,1
+bench press/bench press_54.mp4,bench press,65,test,
+bench press/bench press_55.mp4,bench press,66,dev,2
+bench press/bench press_56.mp4,bench press,67,dev,0
+bench press/bench press_57.mp4,bench press,68,test,
+bench press/bench press_58.mp4,bench press,69,dev,4
+bench press/bench press_59.mp4,bench press,70,dev,4
+bench press/bench press_6.mp4,bench press,71,dev,1
+bench press/bench press_60.mp4,bench press,72,test,
+bench press/bench press_61.mp4,bench press,73,dev,4
+bench press/bench press_7.mp4,bench press,74,dev,0
+bench press/bench press_8.mp4,bench press,75,dev,3
+bench press/bench press_9.mp4,bench press,76,dev,3
+chest fly machine/chest fly machine_1.mp4,chest fly machine,77,dev,3
+chest fly machine/chest fly machine_10.mp4,chest fly machine,78,dev,4
+chest fly machine/chest fly machine_11.mp4,chest fly machine,78,dev,4
+chest fly machine/chest fly machine_12.mp4,chest fly machine,78,dev,4
+chest fly machine/chest fly machine_13.mp4,chest fly machine,78,dev,4
+chest fly machine/chest fly machine_14.mp4,chest fly machine,79,dev,3
+chest fly machine/chest fly machine_15.mp4,chest fly machine,80,dev,3
+chest fly machine/chest fly machine_16.mp4,chest fly machine,81,test,
+chest fly machine/chest fly machine_17.mp4,chest fly machine,82,dev,1
+chest fly machine/chest fly machine_18.mp4,chest fly machine,82,dev,1
+chest fly machine/chest fly machine_19.mp4,chest fly machine,83,dev,0
+chest fly machine/chest fly machine_2.mp4,chest fly machine,84,test,
+chest fly machine/chest fly machine_20.mp4,chest fly machine,83,dev,0
+chest fly machine/chest fly machine_21.mp4,chest fly machine,83,dev,0
+chest fly machine/chest fly machine_22.mp4,chest fly machine,85,test,
+chest fly machine/chest fly machine_23.mp4,chest fly machine,86,dev,2
+chest fly machine/chest fly machine_24.mp4,chest fly machine,86,dev,2
+chest fly machine/chest fly machine_25.mp4,chest fly machine,87,test,
+chest fly machine/chest fly machine_26.mp4,chest fly machine,88,dev,1
+chest fly machine/chest fly machine_27.mp4,chest fly machine,86,dev,2
+chest fly machine/chest fly machine_28.mp4,chest fly machine,86,dev,2
+chest fly machine/chest fly machine_3.mp4,chest fly machine,89,test,
+chest fly machine/chest fly machine_4.mp4,chest fly machine,90,test,
+chest fly machine/chest fly machine_5.mp4,chest fly machine,91,dev,3
+chest fly machine/chest fly machine_6.mp4,chest fly machine,92,dev,0
+chest fly machine/chest fly machine_7.mp4,chest fly machine,93,dev,1
+chest fly machine/chest fly machine_8.mp4,chest fly machine,78,dev,4
+chest fly machine/chest fly machine_9.mp4,chest fly machine,78,dev,4
+deadlift/deadlift_1.mp4,deadlift,94,test,
+deadlift/deadlift_10.mp4,deadlift,95,dev,4
+deadlift/deadlift_11.mp4,deadlift,96,dev,2
+deadlift/deadlift_12.mp4,deadlift,97,dev,0
+deadlift/deadlift_13.mp4,deadlift,98,test,
+deadlift/deadlift_14.mp4,deadlift,99,dev,2
+deadlift/deadlift_15.mp4,deadlift,100,dev,1
+deadlift/deadlift_16.mp4,deadlift,101,dev,4
+deadlift/deadlift_17.mp4,deadlift,101,dev,4
+deadlift/deadlift_18.mp4,deadlift,102,dev,3
+deadlift/deadlift_19.mp4,deadlift,102,dev,3
+deadlift/deadlift_2.mp4,deadlift,94,test,
+deadlift/deadlift_20.mp4,deadlift,98,test,
+deadlift/deadlift_21.mp4,deadlift,98,test,
+deadlift/deadlift_22.mp4,deadlift,103,dev,4
+deadlift/deadlift_23.mp4,deadlift,100,dev,1
+deadlift/deadlift_24.mp4,deadlift,100,dev,1
+deadlift/deadlift_25.mp4,deadlift,104,dev,1
+deadlift/deadlift_26.mp4,deadlift,105,dev,0
+deadlift/deadlift_27.mp4,deadlift,106,dev,4
+deadlift/deadlift_28.mp4,deadlift,107,dev,3
+deadlift/deadlift_29.mp4,deadlift,108,dev,1
+deadlift/deadlift_3.mp4,deadlift,109,dev,0
+deadlift/deadlift_30.mp4,deadlift,110,test,
+deadlift/deadlift_31.mp4,deadlift,111,dev,2
+deadlift/deadlift_32.mp4,deadlift,112,dev,2
+deadlift/deadlift_4.mp4,deadlift,109,dev,0
+deadlift/deadlift_5.mp4,deadlift,109,dev,0
+deadlift/deadlift_6.mp4,deadlift,113,dev,3
+deadlift/deadlift_7.mp4,deadlift,114,dev,2
+deadlift/deadlift_8.mp4,deadlift,114,dev,2
+deadlift/deadlift_9.mp4,deadlift,113,dev,3
+decline bench press/dbp_1.mp4,decline bench press,115,dev,3
+decline bench press/dbp_10.mp4,decline bench press,116,dev,1
+decline bench press/dbp_11.mp4,decline bench press,116,dev,1
+decline bench press/dbp_12.mp4,decline bench press,117,dev,4
+decline bench press/dbp_2.MOV,decline bench press,118,dev,4
+decline bench press/dbp_3.MOV,decline bench press,119,test,
+decline bench press/dbp_4.MOV,decline bench press,120,dev,0
+decline bench press/dbp_5.MOV,decline bench press,121,dev,2
+decline bench press/dbp_6.MOV,decline bench press,122,dev,3
+decline bench press/dbp_7.MOV,decline bench press,123,dev,0
+decline bench press/dbp_8.mp4,decline bench press,124,test,
+decline bench press/dbp_9.mp4,decline bench press,125,dev,2
+hammer curl/hammer curl_1.MOV,hammer curl,126,dev,4
+hammer curl/hammer curl_10.mp4,hammer curl,127,dev,1
+hammer curl/hammer curl_11.mp4,hammer curl,128,dev,3
+hammer curl/hammer curl_12.mp4,hammer curl,129,test,
+hammer curl/hammer curl_13.mp4,hammer curl,130,dev,1
+hammer curl/hammer curl_14.mp4,hammer curl,128,dev,3
+hammer curl/hammer curl_15.mp4,hammer curl,131,test,
+hammer curl/hammer curl_16.mp4,hammer curl,132,dev,1
+hammer curl/hammer curl_17.mp4,hammer curl,86,dev,2
+hammer curl/hammer curl_18.mp4,hammer curl,86,dev,2
+hammer curl/hammer curl_19.mp4,hammer curl,86,dev,2
+hammer curl/hammer curl_2.MOV,hammer curl,133,dev,4
+hammer curl/hammer curl_3.MOV,hammer curl,134,test,
+hammer curl/hammer curl_4.MOV,hammer curl,135,dev,0
+hammer curl/hammer curl_5.MOV,hammer curl,136,test,
+hammer curl/hammer curl_6.MOV,hammer curl,137,dev,0
+hammer curl/hammer curl_7.MOV,hammer curl,138,dev,0
+hammer curl/hammer curl_8.mp4,hammer curl,139,dev,3
+hammer curl/hammer curl_9.mp4,hammer curl,140,dev,4
+hip thrust/Barbell_Hip_Thrust_Tutorial__gluteworkout_AdobeExpress.mp4,hip thrust,86,dev,2
+hip thrust/hip thrust_1.MOV,hip thrust,141,test,
+hip thrust/hip thrust_10.mp4,hip thrust,142,dev,1
+hip thrust/hip thrust_11.mp4,hip thrust,143,test,
+hip thrust/hip thrust_12.mp4,hip thrust,144,dev,0
+hip thrust/hip thrust_13.mp4,hip thrust,145,dev,3
+hip thrust/hip thrust_14.mp4,hip thrust,144,dev,0
+hip thrust/hip thrust_15.mp4,hip thrust,146,dev,3
+hip thrust/hip thrust_16.mp4,hip thrust,147,dev,1
+hip thrust/hip thrust_17.mp4,hip thrust,148,dev,3
+hip thrust/hip thrust_2.MOV,hip thrust,149,dev,0
+hip thrust/hip thrust_3.MOV,hip thrust,150,dev,4
+hip thrust/hip thrust_4.MOV,hip thrust,151,dev,4
+hip thrust/hip thrust_5.mp4,hip thrust,152,test,
+hip thrust/hip thrust_6.mp4,hip thrust,153,dev,4
+hip thrust/hip thrust_7.mp4,hip thrust,154,test,
+hip thrust/hip thrust_8.mp4,hip thrust,155,dev,2
+hip thrust/hip thrust_9.mp4,hip thrust,156,dev,2
+incline bench press/incline bench press_1.mp4,incline bench press,157,dev,1
+incline bench press/incline bench press_10.mp4,incline bench press,158,dev,4
+incline bench press/incline bench press_11.mp4,incline bench press,158,dev,4
+incline bench press/incline bench press_12.mp4,incline bench press,159,dev,0
+incline bench press/incline bench press_13.mp4,incline bench press,160,dev,0
+incline bench press/incline bench press_14.mp4,incline bench press,161,dev,1
+incline bench press/incline bench press_15.mp4,incline bench press,162,dev,1
+incline bench press/incline bench press_16.mp4,incline bench press,163,test,
+incline bench press/incline bench press_17.mp4,incline bench press,163,test,
+incline bench press/incline bench press_18.mp4,incline bench press,164,dev,2
+incline bench press/incline bench press_19.mp4,incline bench press,164,dev,2
+incline bench press/incline bench press_2.mp4,incline bench press,165,dev,1
+incline bench press/incline bench press_20.mp4,incline bench press,166,dev,0
+incline bench press/incline bench press_21.mp4,incline bench press,167,dev,2
+incline bench press/incline bench press_22.mp4,incline bench press,168,dev,4
+incline bench press/incline bench press_23.mp4,incline bench press,169,dev,0
+incline bench press/incline bench press_24.mp4,incline bench press,170,dev,0
+incline bench press/incline bench press_25.mp4,incline bench press,171,test,
+incline bench press/incline bench press_26.mp4,incline bench press,172,dev,4
+incline bench press/incline bench press_27.mp4,incline bench press,173,dev,1
+incline bench press/incline bench press_28.mp4,incline bench press,174,test,
+incline bench press/incline bench press_29.mp4,incline bench press,175,dev,3
+incline bench press/incline bench press_3.mp4,incline bench press,176,test,
+incline bench press/incline bench press_30.mp4,incline bench press,177,dev,3
+incline bench press/incline bench press_31.mp4,incline bench press,178,test,
+incline bench press/incline bench press_32.mp4,incline bench press,179,dev,2
+incline bench press/incline bench press_33.mp4,incline bench press,180,dev,4
+incline bench press/incline bench press_4.mp4,incline bench press,181,dev,3
+incline bench press/incline bench press_5.mp4,incline bench press,181,dev,3
+incline bench press/incline bench press_6.mp4,incline bench press,182,dev,2
+incline bench press/incline bench press_7.mp4,incline bench press,183,dev,1
+incline bench press/incline bench press_8.mp4,incline bench press,184,dev,3
+incline bench press/incline bench press_9.mp4,incline bench press,185,test,
+lat pulldown/lat pulldown_1.mp4,lat pulldown,186,dev,0
+lat pulldown/lat pulldown_10.mp4,lat pulldown,187,dev,1
+lat pulldown/lat pulldown_11.mp4,lat pulldown,188,test,
+lat pulldown/lat pulldown_12.mp4,lat pulldown,187,dev,1
+lat pulldown/lat pulldown_13.mp4,lat pulldown,187,dev,1
+lat pulldown/lat pulldown_14.mp4,lat pulldown,188,test,
+lat pulldown/lat pulldown_15.mp4,lat pulldown,189,dev,2
+lat pulldown/lat pulldown_16.mp4,lat pulldown,186,dev,0
+lat pulldown/lat pulldown_17.mp4,lat pulldown,190,dev,2
+lat pulldown/lat pulldown_18.mp4,lat pulldown,190,dev,2
+lat pulldown/lat pulldown_19.mp4,lat pulldown,191,dev,4
+lat pulldown/lat pulldown_2.mp4,lat pulldown,190,dev,2
+lat pulldown/lat pulldown_20.mp4,lat pulldown,191,dev,4
+lat pulldown/lat pulldown_21.mp4,lat pulldown,192,test,
+lat pulldown/lat pulldown_22.mp4,lat pulldown,192,test,
+lat pulldown/lat pulldown_23.mp4,lat pulldown,193,dev,3
+lat pulldown/lat pulldown_24.mp4,lat pulldown,193,dev,3
+lat pulldown/lat pulldown_25.mp4,lat pulldown,194,dev,0
+lat pulldown/lat pulldown_26.mp4,lat pulldown,195,test,
+lat pulldown/lat pulldown_27.mp4,lat pulldown,196,dev,2
+lat pulldown/lat pulldown_28.mp4,lat pulldown,197,dev,1
+lat pulldown/lat pulldown_29.mp4,lat pulldown,198,dev,4
+lat pulldown/lat pulldown_3.mp4,lat pulldown,191,dev,4
+lat pulldown/lat pulldown_30.mp4,lat pulldown,199,test,
+lat pulldown/lat pulldown_31.mp4,lat pulldown,200,dev,0
+lat pulldown/lat pulldown_32.mp4,lat pulldown,201,dev,4
+lat pulldown/lat pulldown_33.mp4,lat pulldown,202,test,
+lat pulldown/lat pulldown_34.mp4,lat pulldown,203,dev,0
+lat pulldown/lat pulldown_35.mp4,lat pulldown,204,test,
+lat pulldown/lat pulldown_36.mp4,lat pulldown,204,test,
+lat pulldown/lat pulldown_37.mp4,lat pulldown,205,dev,4
+lat pulldown/lat pulldown_38.mp4,lat pulldown,206,dev,1
+lat pulldown/lat pulldown_39.mp4,lat pulldown,207,dev,2
+lat pulldown/lat pulldown_4.mp4,lat pulldown,192,test,
+lat pulldown/lat pulldown_40.mp4,lat pulldown,208,dev,2
+lat pulldown/lat pulldown_41.mp4,lat pulldown,209,dev,3
+lat pulldown/lat pulldown_42.mp4,lat pulldown,210,dev,3
+lat pulldown/lat pulldown_43.mp4,lat pulldown,211,dev,0
+lat pulldown/lat pulldown_44.mp4,lat pulldown,212,dev,3
+lat pulldown/lat pulldown_45.mp4,lat pulldown,212,dev,3
+lat pulldown/lat pulldown_46.mp4,lat pulldown,213,dev,3
+lat pulldown/lat pulldown_47.mp4,lat pulldown,214,dev,1
+lat pulldown/lat pulldown_48.mp4,lat pulldown,215,test,
+lat pulldown/lat pulldown_49.mp4,lat pulldown,216,dev,1
+lat pulldown/lat pulldown_5.mp4,lat pulldown,193,dev,3
+lat pulldown/lat pulldown_50.mp4,lat pulldown,217,dev,4
+lat pulldown/lat pulldown_51.mp4,lat pulldown,218,dev,4
+lat pulldown/lat pulldown_6.mp4,lat pulldown,194,dev,0
+lat pulldown/lat pulldown_7.mp4,lat pulldown,189,dev,2
+lat pulldown/lat pulldown_8.mp4,lat pulldown,219,dev,0
+lat pulldown/lat pulldown_9.mp4,lat pulldown,187,dev,1
+lateral raise/lateral raise_1.MOV,lateral raise,133,dev,4
+lateral raise/lateral raise_10.mp4,lateral raise,220,test,
+lateral raise/lateral raise_11.mp4,lateral raise,221,dev,2
+lateral raise/lateral raise_12.mp4,lateral raise,222,dev,1
+lateral raise/lateral raise_13.mp4,lateral raise,223,dev,3
+lateral raise/lateral raise_14.mp4,lateral raise,224,test,
+lateral raise/lateral raise_15.mp4,lateral raise,225,test,
+lateral raise/lateral raise_16.mp4,lateral raise,226,test,
+lateral raise/lateral raise_17.mp4,lateral raise,227,dev,0
+lateral raise/lateral raise_18.mp4,lateral raise,228,dev,0
+lateral raise/lateral raise_19.mp4,lateral raise,229,dev,1
+lateral raise/lateral raise_2.MOV,lateral raise,230,dev,1
+lateral raise/lateral raise_20.mp4,lateral raise,231,dev,0
+lateral raise/lateral raise_21.mp4,lateral raise,232,dev,2
+lateral raise/lateral raise_22.mp4,lateral raise,233,dev,2
+lateral raise/lateral raise_23.mp4,lateral raise,223,dev,3
+lateral raise/lateral raise_24.mp4,lateral raise,234,dev,2
+lateral raise/lateral raise_25.mp4,lateral raise,235,test,
+lateral raise/lateral raise_26.mp4,lateral raise,223,dev,3
+lateral raise/lateral raise_27.mp4,lateral raise,234,dev,2
+lateral raise/lateral raise_28.mp4,lateral raise,236,dev,4
+lateral raise/lateral raise_29.mp4,lateral raise,237,dev,4
+lateral raise/lateral raise_3.MOV,lateral raise,238,dev,3
+lateral raise/lateral raise_30.mp4,lateral raise,239,dev,0
+lateral raise/lateral raise_31.mp4,lateral raise,240,test,
+lateral raise/lateral raise_32.mp4,lateral raise,240,test,
+lateral raise/lateral raise_33.mp4,lateral raise,241,dev,4
+lateral raise/lateral raise_34.mp4,lateral raise,242,dev,1
+lateral raise/lateral raise_35.mp4,lateral raise,243,dev,0
+lateral raise/lateral raise_36.mp4,lateral raise,244,dev,3
+lateral raise/lateral raise_37.mp4,lateral raise,245,dev,4
+lateral raise/lateral raise_4.MOV,lateral raise,246,dev,4
+lateral raise/lateral raise_5.MOV,lateral raise,247,dev,3
+lateral raise/lateral raise_6.MOV,lateral raise,248,dev,2
+lateral raise/lateral raise_7.mp4,lateral raise,227,dev,0
+lateral raise/lateral raise_8.mp4,lateral raise,249,dev,1
+lateral raise/lateral raise_9.mp4,lateral raise,222,dev,1
+leg extension/leg extension_1.MOV,leg extension,250,dev,1
+leg extension/leg extension_10.mp4,leg extension,251,dev,2
+leg extension/leg extension_11.mp4,leg extension,251,dev,2
+leg extension/leg extension_12.mp4,leg extension,252,dev,4
+leg extension/leg extension_13.mp4,leg extension,253,dev,0
+leg extension/leg extension_14.mp4,leg extension,254,test,
+leg extension/leg extension_15.mp4,leg extension,255,dev,0
+leg extension/leg extension_16.mp4,leg extension,256,dev,1
+leg extension/leg extension_17.mp4,leg extension,257,test,
+leg extension/leg extension_18.mp4,leg extension,258,test,
+leg extension/leg extension_19.mp4,leg extension,259,dev,4
+leg extension/leg extension_2.MOV,leg extension,260,dev,3
+leg extension/leg extension_20.mp4,leg extension,261,dev,2
+leg extension/leg extension_21.mp4,leg extension,262,dev,3
+leg extension/leg extension_22.mp4,leg extension,263,dev,3
+leg extension/leg extension_23.mp4,leg extension,264,dev,0
+leg extension/leg extension_24.mp4,leg extension,265,dev,1
+leg extension/leg extension_25.mp4,leg extension,259,dev,4
+leg extension/leg extension_3.MOV,leg extension,266,dev,2
+leg extension/leg extension_4.MOV,leg extension,267,dev,4
+leg extension/leg extension_5.MOV,leg extension,268,test,
+leg extension/leg extension_6.MOV,leg extension,269,dev,3
+leg extension/leg extension_7.mp4,leg extension,270,dev,0
+leg extension/leg extension_8.mp4,leg extension,271,test,
+leg extension/leg extension_9.mp4,leg extension,272,dev,1
+leg raises/leg raises_1.MOV,leg raises,273,dev,4
+leg raises/leg raises_10.mp4,leg raises,274,dev,3
+leg raises/leg raises_11.mp4,leg raises,274,dev,3
+leg raises/leg raises_12.mp4,leg raises,275,test,
+leg raises/leg raises_13.mp4,leg raises,276,dev,4
+leg raises/leg raises_14.mp4,leg raises,277,dev,1
+leg raises/leg raises_15.mp4,leg raises,274,dev,3
+leg raises/leg raises_16.mp4,leg raises,278,dev,0
+leg raises/leg raises_17.mp4,leg raises,279,dev,0
+leg raises/leg raises_18.mp4,leg raises,280,test,
+leg raises/leg raises_19.mp4,leg raises,280,test,
+leg raises/leg raises_2.MOV,leg raises,281,dev,2
+leg raises/leg raises_20.mp4,leg raises,282,dev,2
+leg raises/leg raises_21.mp4,leg raises,283,dev,1
+leg raises/leg raises_3.MOV,leg raises,284,dev,0
+leg raises/leg raises_4.MOV,leg raises,285,dev,1
+leg raises/leg raises_5.MOV,leg raises,286,dev,2
+leg raises/leg raises_6.MOV,leg raises,273,dev,4
+leg raises/leg raises_7.mp4,leg raises,287,test,
+leg raises/leg raises_8.mp4,leg raises,274,dev,3
+leg raises/leg raises_9.mp4,leg raises,274,dev,3
+plank/plank_1.MOV,plank,288,test,
+plank/plank_2.mp4,plank,289,dev,4
+plank/plank_3.mp4,plank,290,dev,1
+plank/plank_4.mp4,plank,290,dev,1
+plank/plank_5.mp4,plank,291,dev,3
+plank/plank_6.mp4,plank,292,dev,2
+plank/plank_7.mp4,plank,293,dev,0
+pull Up/pull up_1.mp4,pull Up,294,dev,2
+pull Up/pull up_10.mp4,pull Up,295,dev,4
+pull Up/pull up_11.mp4,pull Up,295,dev,4
+pull Up/pull up_12.mp4,pull Up,296,test,
+pull Up/pull up_13.mp4,pull Up,297,dev,3
+pull Up/pull up_14.mp4,pull Up,298,dev,1
+pull Up/pull up_15.mp4,pull Up,299,dev,1
+pull Up/pull up_16.mp4,pull Up,300,dev,3
+pull Up/pull up_17.mp4,pull Up,301,test,
+pull Up/pull up_18.mp4,pull Up,302,dev,2
+pull Up/pull up_19.mp4,pull Up,303,test,
+pull Up/pull up_2.mp4,pull Up,304,dev,4
+pull Up/pull up_20.mp4,pull Up,305,dev,3
+pull Up/pull up_21.mp4,pull Up,306,dev,0
+pull Up/pull up_22.mp4,pull Up,307,dev,2
+pull Up/pull up_23.mp4,pull Up,308,dev,2
+pull Up/pull up_24.mp4,pull Up,200,dev,0
+pull Up/pull up_25.mp4,pull Up,200,dev,0
+pull Up/pull up_26.mp4,pull Up,309,test,
+pull Up/pull up_3.mp4,pull Up,310,test,
+pull Up/pull up_4.mp4,pull Up,311,dev,4
+pull Up/pull up_5.mp4,pull Up,312,dev,4
+pull Up/pull up_6.mp4,pull Up,313,dev,1
+pull Up/pull up_7.mp4,pull Up,314,dev,3
+pull Up/pull up_8.mp4,pull Up,315,dev,1
+pull Up/pull up_9.mp4,pull Up,316,dev,0
+push-up/push-up_1.mp4,push-up,317,test,
+push-up/push-up_10.mp4,push-up,317,test,
+push-up/push-up_11.mp4,push-up,317,test,
+push-up/push-up_12.mp4,push-up,317,test,
+push-up/push-up_13.mp4,push-up,317,test,
+push-up/push-up_14.mp4,push-up,317,test,
+push-up/push-up_15.mp4,push-up,318,dev,0
+push-up/push-up_16.mp4,push-up,319,dev,1
+push-up/push-up_17.mp4,push-up,320,dev,3
+push-up/push-up_18.mp4,push-up,321,dev,2
+push-up/push-up_19.mp4,push-up,322,dev,4
+push-up/push-up_2.mp4,push-up,317,test,
+push-up/push-up_20.mp4,push-up,323,dev,2
+push-up/push-up_21.mp4,push-up,324,dev,0
+push-up/push-up_22.mp4,push-up,325,dev,3
+push-up/push-up_23.mp4,push-up,326,dev,1
+push-up/push-up_24.mp4,push-up,327,dev,1
+push-up/push-up_25.mp4,push-up,320,dev,3
+push-up/push-up_26.mp4,push-up,328,dev,4
+push-up/push-up_27.mp4,push-up,329,dev,2
+push-up/push-up_28.mp4,push-up,330,dev,1
+push-up/push-up_29.mp4,push-up,331,dev,2
+push-up/push-up_3.mp4,push-up,317,test,
+push-up/push-up_30.mp4,push-up,332,dev,0
+push-up/push-up_31.mp4,push-up,333,dev,0
+push-up/push-up_32.mp4,push-up,334,dev,2
+push-up/push-up_33.mp4,push-up,335,dev,3
+push-up/push-up_34.mp4,push-up,336,dev,3
+push-up/push-up_35.mp4,push-up,337,dev,0
+push-up/push-up_36.mp4,push-up,338,dev,2
+push-up/push-up_37.mp4,push-up,339,dev,4
+push-up/push-up_38.mp4,push-up,338,dev,2
+push-up/push-up_39.mp4,push-up,340,dev,2
+push-up/push-up_4.mp4,push-up,317,test,
+push-up/push-up_40.mp4,push-up,341,dev,0
+push-up/push-up_41.mp4,push-up,342,dev,1
+push-up/push-up_42.mp4,push-up,343,dev,2
+push-up/push-up_43.mp4,push-up,344,dev,0
+push-up/push-up_44.mp4,push-up,345,dev,3
+push-up/push-up_45.mp4,push-up,346,dev,1
+push-up/push-up_46.mp4,push-up,347,dev,0
+push-up/push-up_47.mp4,push-up,348,dev,4
+push-up/push-up_48.mp4,push-up,349,dev,4
+push-up/push-up_49.mp4,push-up,350,dev,3
+push-up/push-up_5.mp4,push-up,317,test,
+push-up/push-up_50.mp4,push-up,351,dev,4
+push-up/push-up_51.mp4,push-up,352,dev,3
+push-up/push-up_52.mp4,push-up,353,dev,1
+push-up/push-up_53.mp4,push-up,354,dev,4
+push-up/push-up_54.mp4,push-up,355,dev,4
+push-up/push-up_55.mp4,push-up,353,dev,1
+push-up/push-up_56.mp4,push-up,356,dev,0
+push-up/push-up_6.mp4,push-up,317,test,
+push-up/push-up_7.mp4,push-up,317,test,
+push-up/push-up_8.mp4,push-up,317,test,
+push-up/push-up_9.mp4,push-up,317,test,
+romanian deadlift/romanian deadlift_1.mov,romanian deadlift,357,dev,1
+romanian deadlift/romanian deadlift_10.mp4,romanian deadlift,358,dev,2
+romanian deadlift/romanian deadlift_11.mp4,romanian deadlift,359,dev,4
+romanian deadlift/romanian deadlift_12.mp4,romanian deadlift,360,dev,2
+romanian deadlift/romanian deadlift_13.mp4,romanian deadlift,361,test,
+romanian deadlift/romanian deadlift_14.mp4,romanian deadlift,359,dev,4
+romanian deadlift/romanian deadlift_2.MOV,romanian deadlift,357,dev,1
+romanian deadlift/romanian deadlift_3.mov,romanian deadlift,362,dev,0
+romanian deadlift/romanian deadlift_4.MOV,romanian deadlift,362,dev,0
+romanian deadlift/romanian deadlift_5.mp4,romanian deadlift,363,dev,3
+romanian deadlift/romanian deadlift_6.mp4,romanian deadlift,364,test,
+romanian deadlift/romanian deadlift_7.mp4,romanian deadlift,365,dev,3
+romanian deadlift/romanian deadlift_8.mp4,romanian deadlift,365,dev,3
+romanian deadlift/romanian deadlift_9.mp4,romanian deadlift,366,test,
+russian twist/russian twist_1.MOV,russian twist,367,dev,3
+russian twist/russian twist_10.mp4,russian twist,368,dev,0
+russian twist/russian twist_11.mp4,russian twist,369,dev,1
+russian twist/russian twist_12.mp4,russian twist,369,dev,1
+russian twist/russian twist_13.mp4,russian twist,370,dev,2
+russian twist/russian twist_2.mp4,russian twist,371,dev,4
+russian twist/russian twist_3.mp4,russian twist,372,test,
+russian twist/russian twist_4.mp4,russian twist,373,dev,0
+russian twist/russian twist_5.mp4,russian twist,374,dev,2
+russian twist/russian twist_6.mp4,russian twist,375,dev,4
+russian twist/russian twist_7.mp4,russian twist,376,dev,4
+russian twist/russian twist_8.mp4,russian twist,377,test,
+russian twist/russian twist_9.mp4,russian twist,378,dev,3
+shoulder press/shoulder press_1.MOV,shoulder press,379,dev,4
+shoulder press/shoulder press_10.mp4,shoulder press,380,dev,3
+shoulder press/shoulder press_11.mp4,shoulder press,381,dev,0
+shoulder press/shoulder press_12.mp4,shoulder press,382,dev,3
+shoulder press/shoulder press_13.mp4,shoulder press,383,dev,0
+shoulder press/shoulder press_14.mp4,shoulder press,383,dev,0
+shoulder press/shoulder press_15.mp4,shoulder press,86,dev,2
+shoulder press/shoulder press_16.mp4,shoulder press,86,dev,2
+shoulder press/shoulder press_17.mp4,shoulder press,384,dev,1
+shoulder press/shoulder press_2.MOV,shoulder press,385,dev,3
+shoulder press/shoulder press_3.MOV,shoulder press,386,test,
+shoulder press/shoulder press_4.MOV,shoulder press,387,dev,4
+shoulder press/shoulder press_5.mp4,shoulder press,388,dev,2
+shoulder press/shoulder press_6.mp4,shoulder press,389,dev,1
+shoulder press/shoulder press_7.mp4,shoulder press,389,dev,1
+shoulder press/shoulder press_8.mp4,shoulder press,390,test,
+shoulder press/shoulder press_9.mp4,shoulder press,391,test,
+squat/squat_1.MOV,squat,392,dev,3
+squat/squat_10.mp4,squat,393,dev,0
+squat/squat_11.mp4,squat,394,dev,2
+squat/squat_12.mp4,squat,394,dev,2
+squat/squat_13.mp4,squat,395,dev,3
+squat/squat_14.mp4,squat,396,dev,1
+squat/squat_15.mp4,squat,393,dev,0
+squat/squat_16.mp4,squat,397,dev,1
+squat/squat_17.mp4,squat,398,dev,0
+squat/squat_18.mp4,squat,399,dev,3
+squat/squat_19.mp4,squat,399,dev,3
+squat/squat_2.MOV,squat,400,dev,1
+squat/squat_20.mp4,squat,401,test,
+squat/squat_21.mp4,squat,402,dev,4
+squat/squat_22.mp4,squat,402,dev,4
+squat/squat_23.mp4,squat,402,dev,4
+squat/squat_24.mp4,squat,402,dev,4
+squat/squat_25.mp4,squat,403,test,
+squat/squat_26.mp4,squat,404,dev,1
+squat/squat_27.mp4,squat,405,dev,2
+squat/squat_28.mp4,squat,406,test,
+squat/squat_29.mp4,squat,407,dev,3
+squat/squat_3.MOV,squat,408,test,
+squat/squat_4.MOV,squat,409,dev,0
+squat/squat_5.MOV,squat,410,dev,1
+squat/squat_6.MOV,squat,411,dev,2
+squat/squat_7.mp4,squat,412,dev,2
+squat/squat_8.mp4,squat,413,test,
+squat/squat_9.mp4,squat,414,dev,4
+t bar row/t bar row_1.MOV,t bar row,415,dev,2
+t bar row/t bar row_10.mp4,t bar row,416,dev,1
+t bar row/t bar row_11.mp4,t bar row,417,dev,2
+t bar row/t bar row_12.mp4,t bar row,418,dev,0
+t bar row/t bar row_13.mp4,t bar row,419,dev,3
+t bar row/t bar row_14.mp4,t bar row,420,dev,1
+t bar row/t bar row_15.mp4,t bar row,418,dev,0
+t bar row/t bar row_16.mp4,t bar row,421,dev,0
+t bar row/t bar row_17.mp4,t bar row,422,test,
+t bar row/t bar row_18.mp4,t bar row,423,test,
+t bar row/t bar row_19.mp4,t bar row,424,dev,3
+t bar row/t bar row_2.MOV,t bar row,425,dev,1
+t bar row/t bar row_20.mp4,t bar row,426,test,
+t bar row/t bar row_21.mp4,t bar row,427,dev,0
+t bar row/t bar row_3.MOV,t bar row,428,dev,2
+t bar row/t bar row_4.MOV,t bar row,429,test,
+t bar row/t bar row_5.MOV,t bar row,430,dev,4
+t bar row/t bar row_6.MOV,t bar row,431,dev,3
+t bar row/t bar row_7.MOV,t bar row,432,dev,4
+t bar row/t bar row_8.mp4,t bar row,416,dev,1
+t bar row/t bar row_9.mp4,t bar row,433,dev,4
+tricep Pushdown/tricep pushdown_1.mp4,tricep Pushdown,434,dev,4
+tricep Pushdown/tricep pushdown_10.mp4,tricep Pushdown,435,dev,2
+tricep Pushdown/tricep pushdown_11.mp4,tricep Pushdown,436,test,
+tricep Pushdown/tricep pushdown_12.mp4,tricep Pushdown,436,test,
+tricep Pushdown/tricep pushdown_13.mp4,tricep Pushdown,437,dev,1
+tricep Pushdown/tricep pushdown_14.mp4,tricep Pushdown,437,dev,1
+tricep Pushdown/tricep pushdown_15.mp4,tricep Pushdown,437,dev,1
+tricep Pushdown/tricep pushdown_16.mp4,tricep Pushdown,438,dev,1
+tricep Pushdown/tricep pushdown_17.mp4,tricep Pushdown,438,dev,1
+tricep Pushdown/tricep pushdown_18.mp4,tricep Pushdown,439,dev,4
+tricep Pushdown/tricep pushdown_19.mp4,tricep Pushdown,440,dev,4
+tricep Pushdown/tricep pushdown_2.mp4,tricep Pushdown,434,dev,4
+tricep Pushdown/tricep pushdown_20.mp4,tricep Pushdown,441,test,
+tricep Pushdown/tricep pushdown_21.mp4,tricep Pushdown,441,test,
+tricep Pushdown/tricep pushdown_22.mp4,tricep Pushdown,442,test,
+tricep Pushdown/tricep pushdown_23.mp4,tricep Pushdown,442,test,
+tricep Pushdown/tricep pushdown_24.mp4,tricep Pushdown,443,test,
+tricep Pushdown/tricep pushdown_25.mp4,tricep Pushdown,443,test,
+tricep Pushdown/tricep pushdown_26.mp4,tricep Pushdown,444,dev,0
+tricep Pushdown/tricep pushdown_27.mp4,tricep Pushdown,444,dev,0
+tricep Pushdown/tricep pushdown_28.mp4,tricep Pushdown,445,dev,3
+tricep Pushdown/tricep pushdown_29.mp4,tricep Pushdown,445,dev,3
+tricep Pushdown/tricep pushdown_3.mp4,tricep Pushdown,446,test,
+tricep Pushdown/tricep pushdown_30.mp4,tricep Pushdown,447,dev,3
+tricep Pushdown/tricep pushdown_31.mp4,tricep Pushdown,447,dev,3
+tricep Pushdown/tricep pushdown_32.mp4,tricep Pushdown,448,dev,4
+tricep Pushdown/tricep pushdown_33.mp4,tricep Pushdown,448,dev,4
+tricep Pushdown/tricep pushdown_34.mp4,tricep Pushdown,449,dev,3
+tricep Pushdown/tricep pushdown_35.mp4,tricep Pushdown,449,dev,3
+tricep Pushdown/tricep pushdown_36.mp4,tricep Pushdown,450,dev,3
+tricep Pushdown/tricep pushdown_37.mp4,tricep Pushdown,451,dev,3
+tricep Pushdown/tricep pushdown_38.mp4,tricep Pushdown,452,dev,0
+tricep Pushdown/tricep pushdown_39.mp4,tricep Pushdown,452,dev,0
+tricep Pushdown/tricep pushdown_4.mp4,tricep Pushdown,453,dev,2
+tricep Pushdown/tricep pushdown_40.mp4,tricep Pushdown,452,dev,0
+tricep Pushdown/tricep pushdown_41.mp4,tricep Pushdown,454,dev,1
+tricep Pushdown/tricep pushdown_42.mp4,tricep Pushdown,455,dev,1
+tricep Pushdown/tricep pushdown_43.mp4,tricep Pushdown,456,test,
+tricep Pushdown/tricep pushdown_44.mp4,tricep Pushdown,457,dev,1
+tricep Pushdown/tricep pushdown_45.mp4,tricep Pushdown,86,dev,2
+tricep Pushdown/tricep pushdown_46.mp4,tricep Pushdown,458,dev,0
+tricep Pushdown/tricep pushdown_47.mp4,tricep Pushdown,459,dev,4
+tricep Pushdown/tricep pushdown_48.mp4,tricep Pushdown,460,dev,0
+tricep Pushdown/tricep pushdown_49.mp4,tricep Pushdown,459,dev,4
+tricep Pushdown/tricep pushdown_5.mp4,tricep Pushdown,453,dev,2
+tricep Pushdown/tricep pushdown_50.mp4,tricep Pushdown,461,dev,2
+tricep Pushdown/tricep pushdown_6.mp4,tricep Pushdown,462,dev,0
+tricep Pushdown/tricep pushdown_7.mp4,tricep Pushdown,463,dev,2
+tricep Pushdown/tricep pushdown_8.mp4,tricep Pushdown,463,dev,2
+tricep Pushdown/tricep pushdown_9.mp4,tricep Pushdown,435,dev,2
+tricep dips/tricep dips_1.MOV,tricep dips,464,test,
+tricep dips/tricep dips_10.mp4,tricep dips,305,dev,3
+tricep dips/tricep dips_11.mp4,tricep dips,465,test,
+tricep dips/tricep dips_12.mp4,tricep dips,466,dev,4
+tricep dips/tricep dips_13.mp4,tricep dips,467,dev,2
+tricep dips/tricep dips_14.mp4,tricep dips,468,dev,3
+tricep dips/tricep dips_15.mp4,tricep dips,469,dev,0
+tricep dips/tricep dips_16.mp4,tricep dips,470,dev,3
+tricep dips/tricep dips_17.mp4,tricep dips,471,test,
+tricep dips/tricep dips_18.mp4,tricep dips,472,dev,0
+tricep dips/tricep dips_19.mp4,tricep dips,473,dev,4
+tricep dips/tricep dips_2.MOV,tricep dips,474,dev,2
+tricep dips/tricep dips_20.mp4,tricep dips,475,dev,1
+tricep dips/tricep dips_3.MOV,tricep dips,476,dev,0
+tricep dips/tricep dips_4.MOV,tricep dips,477,dev,2
+tricep dips/tricep dips_5.mp4,tricep dips,116,dev,1
+tricep dips/tricep dips_6.mp4,tricep dips,116,dev,1
+tricep dips/tricep dips_7.mp4,tricep dips,478,dev,1
+tricep dips/tricep dips_8.mp4,tricep dips,479,dev,4
+tricep dips/tricep dips_9.mp4,tricep dips,465,test,

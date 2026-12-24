@@ -58,7 +58,7 @@ TypeScript type được sinh bằng `openapi-typescript` 7.13.0, đặt riêng 
 | zod | 4.6.7 | runtime | Kiểm tra dữ liệu |
 | openapi-fetch | 0.17.0 | runtime | Gọi API theo type sinh từ contract |
 | react-hook-form, @hookform/resolvers | 7.94.0, 7.0.26 | runtime | Form |
-| lucide-react | 1.96.0 | runtime | Đã cài theo yêu cầu, chưa dùng trong code |
+| @mediapipe/tasks-vision | 1.5.0 | runtime | Khung xương trực tiếp; cùng phiên bản MediaPipe với Python, Apache-2.0. Gửi số liệu về Google nếu CSP không chặn ([ADR 0004](../architecture/decisions/0004-live-pose-in-browser.md)) |
 | vite / @vitejs/plugin-react | 8.4.5 / 6.4.0 | dev | Build |
 | typescript | 6.0.3 | dev | `typescript-eslint` 8.77 yêu cầu `<6.1.0`, nên chưa dùng 7.x |
 | vitest / jsdom | 5.1.2 / 29.1.1 | dev | Unit test; jsdom ≥ 30 cần Node ≥ 22.22.2 |

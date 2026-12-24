@@ -305,6 +305,52 @@ video {
   border-radius: 8px;
   background: #000;
 }
+.live {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.camera {
+  position: relative;
+}
+.skeleton {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #000;
+}
+.skeleton span {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: #a3a6ac;
+  font-size: 0.875rem;
+}
+/* Màn hình rộng: camera bên trái, khung xương bên phải, thẻ rộng hơn cột nội dung. */
+@media (min-width: 900px) {
+  .card:has(.live) {
+    --live-width: min(100vw - 48px, 1600px);
+    width: var(--live-width);
+    margin-inline: calc(50% - var(--live-width) / 2);
+  }
+  .live {
+    grid-template-columns: 1fr 1fr;
+  }
+  .skeleton {
+    aspect-ratio: auto;
+  }
+}
+.camera video {
+  margin-bottom: 0;
+}
+/* Cùng khung và cùng cách co hình với video, nên khung xương khớp cả khi có viền đen. */
+.camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
 .recorder-status {
   min-height: 1.5em;
   font-size: 1.25rem;

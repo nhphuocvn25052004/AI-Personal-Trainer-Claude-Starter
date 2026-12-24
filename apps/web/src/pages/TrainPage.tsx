@@ -1,20 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { api, unwrap } from '../api/client'
+import { CameraPreview } from '../components/CameraPreview'
 import { COUNTDOWN_S, useRecorder } from '../components/useRecorder'
 import { errorMessage } from '../messages'
 
 const MAX_BYTES = 50 * 1024 * 1024
-
-function CameraPreview({ stream }: { stream: MediaStream }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    if (ref.current) ref.current.srcObject = stream
-  }, [stream])
-  return <video ref={ref} autoPlay muted playsInline aria-label="Hình ảnh từ camera" />
-}
 
 function VideoPreview({ file }: { file: File }) {
   const url = useMemo(() => URL.createObjectURL(file), [file])

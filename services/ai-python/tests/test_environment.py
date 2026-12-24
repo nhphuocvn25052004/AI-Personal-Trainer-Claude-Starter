@@ -13,7 +13,9 @@ import torchvision
 from scipy.signal import find_peaks
 from sklearn.linear_model import LogisticRegression
 
-MODEL_PATH = Path(__file__).parents[1] / "models" / "pose_landmarker_lite.task"
+from app.core.config import model_path
+
+MODEL_PATH = model_path("lite")
 
 
 def test_opencv_reads_synthetic_video(tmp_path: Path) -> None:
@@ -48,7 +50,7 @@ def test_opencv_rejects_corrupt_video(tmp_path: Path) -> None:
 @pytest.mark.model
 def test_pose_landmarker_runs_on_blank_image() -> None:
     if not MODEL_PATH.exists():
-        pytest.skip("Chưa có model: chạy infra/scripts/download-pose-model.sh")
+        pytest.skip("Chưa có model: chạy python scripts/download_pose_model.py")
     vision = mp.tasks.vision
     options = vision.PoseLandmarkerOptions(
         base_options=mp.tasks.BaseOptions(model_asset_path=str(MODEL_PATH)),

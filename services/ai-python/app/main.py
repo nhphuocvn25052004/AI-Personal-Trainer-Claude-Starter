@@ -1,6 +1,5 @@
 """HTTP API nội bộ của AI service. Contract: packages/contracts/openapi/ai-service.yaml."""
 
-import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -12,6 +11,7 @@ from fastapi import FastAPI, Form, UploadFile
 from pydantic import BaseModel
 
 from app import observability
+from app.core.config import service_model_path
 from app.observability import ServiceError
 from app.pipeline import pose, squat
 from app.pipeline.video import VideoError, sample_frames
@@ -19,10 +19,7 @@ from app.schemas import AnalysisResult, build_result
 
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
 BUSY_WAIT_S = 20
-MODEL_PATH = Path(
-    os.environ.get("POSE_MODEL_PATH")
-    or Path(__file__).parents[1] / "models" / "pose_landmarker_lite.task"
-)
+MODEL_PATH = service_model_path()
 
 observability.configure_logging()
 app = FastAPI(title="AI Personal Trainer - AI Service")

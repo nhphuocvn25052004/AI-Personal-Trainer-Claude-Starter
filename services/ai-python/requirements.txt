@@ -1,0 +1,6 @@
+# Chỉ đủ cho app/pose và các demo trong scripts/, dùng khi chạy webcam trên Windows.
+# Môi trường chính của service vẫn là pyproject.toml + uv.lock (uv sync).
+mediapipe==1.5.0
+opencv-contrib-python>=5.1,<6
+numpy>=2.5,<3
+pydantic>=2.14,<3

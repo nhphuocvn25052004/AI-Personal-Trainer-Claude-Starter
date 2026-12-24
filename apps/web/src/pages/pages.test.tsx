@@ -5,6 +5,9 @@ import { expect, test, vi } from 'vitest'
 import type { Schemas } from '../api/client'
 import { failure, mockApi, renderApp } from '../test/render'
 
+// Khung xương có test riêng; ở đây chỉ cần camera hoạt động khi không có model.
+vi.mock('../components/usePoseLandmarker', () => ({ usePoseLandmarker: () => 'failed' }))
+
 const user = userEvent.setup()
 const noSessions = () => ({ body: { items: [], next_cursor: null } })
 
